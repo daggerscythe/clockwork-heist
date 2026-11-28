@@ -27,6 +27,9 @@ public class TeleportAbility : MonoBehaviour
     // true while right click is held to aim
     public bool IsAiming { get; private set; }
 
+    // share of the cooldown still left from 1 right after a teleport to 0 when it is ready
+    public float CooldownLeft => Mathf.Clamp01((readyTime - Time.time) / settings.teleportCooldown);
+
     // grab components and build the layer masks
     private void Awake()
     {

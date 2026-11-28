@@ -17,6 +17,8 @@ public class HUD : MonoBehaviour
     [SerializeField] private TMP_Text promptText;
     [SerializeField] private Image abilityIcon;
     [SerializeField] private TMP_Text abilityText;
+    [SerializeField] private Image cooldownPie; // grey pie over the picked ability icon while teleport recharges
+    [SerializeField] private Image wheelCooldownPie; // the same pie over the teleport icon on the wheel
     [SerializeField] private GameObject holdBar;
     [SerializeField] private Image holdFill;
     [SerializeField] private GameObject crosshair; // dot in the middle of the screen
@@ -80,7 +82,12 @@ public class HUD : MonoBehaviour
         abilityText.text = picked == Ability.Teleport
             ? AbilityWheel.NameOf(picked)
             : AbilityWheel.NameOf(picked) + "  <color=" + CountColor + ">\u00D7" + inventory.CountText(picked) + "</color>";
-
+        
+        // both pies empty as teleport recharges and the hud one only covers the teleport icon
+        float cooldown = teleport.CooldownLeft;
+        cooldownPie.fillAmount = picked == Ability.Teleport ? cooldown : 0f;
+        wheelCooldownPie.fillAmount = cooldown;
+        
         // the hold bar only shows while pickpocketing
         holdBar.SetActive(interact.HoldFraction > 0f);
         holdFill.rectTransform.anchorMax = new Vector2(interact.HoldFraction, 1f);
