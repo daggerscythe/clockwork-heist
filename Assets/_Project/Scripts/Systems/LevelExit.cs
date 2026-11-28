@@ -8,6 +8,8 @@ public class LevelExit : MonoBehaviour
     [SerializeField] private string nextScene = "MainMenu"; // scene loaded once the floor is cleared
     [SerializeField] private string clearedText = "Floor cleared"; // tip shown while it loads
     [SerializeField] private float loadDelay = 2f; // real s before the next scene loads
+    [SerializeField] private ObjectivePickup key; // objective the player needs before the exit lets them out or empty for none
+    [SerializeField] private string lockedText = "Locked"; // tip shown while the player doesn't have the key
 
     private float loadTime = -1f; // real time the next scene loads or below 0 until the player arrives
 
@@ -15,9 +17,18 @@ public class LevelExit : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (loadTime >= 0f || !other.CompareTag("Player") || GameManager.Instance.IsOver) return;
+        HUD hud = FindAnyObjectByType<HUD>();
+
+        // without the key the exit only says why it won't open
+        if (key != null && !key.IsTaken)
+        {
+            hud.ShowHint(lockedText);
+            return;
+        }
+
         loadTime = Time.unscaledTime + loadDelay;
         GameManager.Instance.SetPlayerInput(false);
-        FindAnyObjectByType<HUD>().ShowHint(clearedText);
+        hud.ShowHint(clearedText);
     }
 
     // loads the next scene once the wait is over

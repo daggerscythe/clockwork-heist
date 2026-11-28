@@ -33,8 +33,8 @@ public class PauseMenu : MonoBehaviour
     {
         if (!Keyboard.current.escapeKey.wasPressedThisFrame) return;
 
-        // a note card is up and closes with its own buttons
-        if (NotePopup.IsOpen) return;
+        // a note card or a camera pan is up and esc waits for it to finish
+        if (NotePopup.IsOpen || CameraPan.IsPlaying) return;
 
         if (settingsPanel.activeSelf)
         {

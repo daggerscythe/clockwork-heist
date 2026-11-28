@@ -5,6 +5,7 @@ public class ObjectivePickup : MonoBehaviour, ICheckpointState
 {
     [SerializeField] private string displayName = "vault keycard"; // name in the prompt
     [SerializeField, TextArea] private string takenHint; // tip shown once it is taken
+    [SerializeField] private CameraPan pan; // camera move that shows where to go next or empty for none
 
     private bool wasTaken; // true when it was already taken at the last checkpoint
 
@@ -21,7 +22,8 @@ public class ObjectivePickup : MonoBehaviour, ICheckpointState
         gameObject.SetActive(false);
         Sfx.Flat(Sfx.Bank.objectivePickup);
         Sfx.Flat(Sfx.Bank.objectiveSting, Sfx.Bank.objectiveStingVolume);
-        if (takenHint != "") FindAnyObjectByType<HUD>().ShowHint(takenHint);
+        if (pan != null) pan.Play(takenHint, false);
+        else if (takenHint != "") FindAnyObjectByType<HUD>().ShowHint(takenHint);
     }
 
     // remember if it was taken at the checkpoint
