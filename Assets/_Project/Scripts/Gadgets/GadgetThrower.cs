@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// hold right click to aim the teleport gadget or decoy along an arc and let go to throw
+// hold right click to aim the sticky teleport or decoy along an arc and let go to throw
 [RequireComponent(typeof(PlayerController))]
 [RequireComponent(typeof(PlayerInventory))]
 public class GadgetThrower : MonoBehaviour
@@ -9,7 +9,7 @@ public class GadgetThrower : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private AbilityWheel wheel;
     [SerializeField] private LineRenderer arcLine; // neutral color comes from its material
-    [SerializeField] private ThrownGadget teleportGadgetPrefab;
+    [SerializeField] private ThrownGadget stickyTeleportPrefab;
     [SerializeField] private ThrownGadget decoyPrefab;
 
     private const float PreviewStep = 0.05f; // s of flight between arc points
@@ -47,7 +47,7 @@ public class GadgetThrower : MonoBehaviour
     // aim while right click is held when a throwable gadget is picked
     private void Update()
     {
-        bool throwablePicked = wheel.Selected == Ability.TeleportGadget || wheel.Selected == Ability.Decoy;
+        bool throwablePicked = wheel.Selected == Ability.StickyTeleport || wheel.Selected == Ability.Decoy;
         if (!isAiming && throwablePicked && !wheel.IsOpen && controls.Player.AimUse.WasPressedThisFrame())
             StartAim();
         if (!isAiming) return;
@@ -69,12 +69,12 @@ public class GadgetThrower : MonoBehaviour
         }
     }
 
-    // shows the arc and slows time only for the teleport gadget
+    // shows the arc and slows time only for the sticky teleport
     private void StartAim()
     {
         isAiming = true;
         arcLine.enabled = true;
-        if (wheel.Selected == Ability.TeleportGadget) TimeScaleManager.Instance.Request(this, settings.aimTimeScale);
+        if (wheel.Selected == Ability.StickyTeleport) TimeScaleManager.Instance.Request(this, settings.aimTimeScale);
     }
 
     // hides the arc and drops the slow motion if there was any
@@ -121,7 +121,7 @@ public class GadgetThrower : MonoBehaviour
     {
         if (!inventory.TryUse(wheel.Selected)) return;
         Vector3 origin = ThrowOrigin();
-        ThrownGadget prefab = wheel.Selected == Ability.Decoy ? decoyPrefab : teleportGadgetPrefab;
+        ThrownGadget prefab = wheel.Selected == Ability.Decoy ? decoyPrefab : stickyTeleportPrefab;
         ThrownGadget gadget = Instantiate(prefab, origin, Quaternion.identity);
         gadget.Launch(origin, cameraTransform.forward * settings.throwSpeed);
         Sfx.Flat(Sfx.Bank.gadgetThrow);

@@ -80,7 +80,7 @@ public class PlayerInteract : MonoBehaviour
             return;
         }
 
-        // gadgets lying around including a stuck teleport gadget
+        // gadgets lying around including a stuck sticky teleport
         GadgetPickup pickup = target != null ? target.GetComponent<GadgetPickup>() : null;
         if (pickup != null)
         {

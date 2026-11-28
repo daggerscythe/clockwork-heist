@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// finds where the player capsule can stand against a surface for blink and the teleport gadget
+// finds where the player capsule can stand against a surface for teleport and the sticky teleport
 public static class TeleportSpot
 {
     private const float SurfaceGap = 0.05f; // m between the capsule and the surface it lands on

@@ -2,7 +2,7 @@ using UnityEngine;
 
 // hold right click to aim and let go to teleport anywhere out of lamplight
 [RequireComponent(typeof(PlayerController))]
-public class BlinkAbility : MonoBehaviour
+public class TeleportAbility : MonoBehaviour
 {
     [SerializeField] private GameSettings settings;
     [SerializeField] private Transform cameraTransform;
@@ -51,7 +51,7 @@ public class BlinkAbility : MonoBehaviour
     // aim while right click is held when teleport is the picked ability
     private void Update()
     {
-        if (!IsAiming && wheel.Selected == Ability.Blink && !wheel.IsOpen && controls.Player.AimUse.WasPressedThisFrame())
+        if (!IsAiming && wheel.Selected == Ability.Teleport && !wheel.IsOpen && controls.Player.AimUse.WasPressedThisFrame())
             StartAim();
         if (!IsAiming) return;
 
@@ -95,8 +95,8 @@ public class BlinkAbility : MonoBehaviour
         Vector3 origin = cameraTransform.position;
         Vector3 direction = cameraTransform.forward;
         bool ready = Time.time >= readyTime;
-        bool hitSomething = Physics.Raycast(origin, direction, out RaycastHit hit, settings.blinkMaxDistance, solidMask, QueryTriggerInteraction.Ignore);
-        float reach = hitSomething ? hit.distance : settings.blinkMaxDistance;
+        bool hitSomething = Physics.Raycast(origin, direction, out RaycastHit hit, settings.teleportMaxDistance, solidMask, QueryTriggerInteraction.Ignore);
+        float reach = hitSomething ? hit.distance : settings.teleportMaxDistance;
 
         // the spot against the surface the aim hits when that spot is in shadow
         if (hitSomething && TeleportSpot.Find(hit, controller.radius, controller.height, solidMask, out targetCenter) && InShadow(targetCenter))
@@ -118,7 +118,7 @@ public class BlinkAbility : MonoBehaviour
         }
 
         // no shadow along the aim so the red marker shows where the aim ends
-        targetCenter = hitSomething ? hit.point + hit.normal * controller.radius : origin + direction * settings.blinkMaxDistance;
+        targetCenter = hitSomething ? hit.point + hit.normal * controller.radius : origin + direction * settings.teleportMaxDistance;
         isLegal = false;
     }
 
@@ -143,7 +143,7 @@ public class BlinkAbility : MonoBehaviour
     {
         player.TeleportTo(targetCenter - Vector3.up * (controller.height / 2f));
         Sfx.Flat(Sfx.Bank.teleportWhoosh);
-        readyTime = Time.time + settings.blinkCooldown;
+        readyTime = Time.time + settings.teleportCooldown;
 
         // arriving on a wall or in the air grabs a ledge in front like the player reached for it
         if (!landsOnFloor) player.TryVault();

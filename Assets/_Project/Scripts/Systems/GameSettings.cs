@@ -21,9 +21,9 @@ public class GameSettings : ScriptableObject
     public float leanDistance = 0.5f; // m the camera slides sideways
     public float leanAngle = 10f; // degrees the camera tilts
 
-    [Header("Teleport (Blink)")]
-    public float blinkMaxDistance = 15f; // m
-    public float blinkCooldown = 3f; // s
+    [Header("Teleport")]
+    public float teleportMaxDistance = 15f; // m
+    public float teleportCooldown = 3f; // s
     public float aimTimeScale = 0.1f; // time scale while aiming
 
     [Header("Thrown gadgets")]

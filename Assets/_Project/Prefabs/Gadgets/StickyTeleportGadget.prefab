@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 4107327279881753078}
   - component: {fileID: 5208555209064994462}
   m_Layer: 11
-  m_Name: TeleportGadget
+  m_Name: StickyTeleportGadget
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76,7 +76,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: edcbe986c66f7554f8b862acba94eab7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TeleportGadget
+  m_EditorClassIdentifier: Assembly-CSharp::StickyTeleportGadget
   settings: {fileID: 11400000, guid: bc467f1228eb17f45a7446bfac0940bc, type: 2}
   pickupCollider: {fileID: 7875690577792989077}
 --- !u!114 &5208555209064994462

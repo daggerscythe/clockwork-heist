@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // every ability the wheel shows in slot order
-public enum Ability { Blink, TeleportGadget, Decoy, SleepDart, HackKit }
+public enum Ability { Teleport, StickyTeleport, Decoy, SleepDart, HackKit }
 
 // hold the middle mouse button to pick an ability from a pie chart while time slows
 public class AbilityWheel : MonoBehaviour
@@ -36,7 +36,7 @@ public class AbilityWheel : MonoBehaviour
     public bool IsOpen { get; private set; }
 
     // the ability right click uses
-    public Ability Selected { get; private set; } = Ability.Blink;
+    public Ability Selected { get; private set; } = Ability.Teleport;
 
     // name shown for an ability on the wheel the hud and prompts
     public static string NameOf(Ability ability)
@@ -67,7 +67,7 @@ public class AbilityWheel : MonoBehaviour
     private void Update()
     {
         // back to teleport when the picked gadget runs out
-        if (!CanSelect(Selected)) Selected = Ability.Blink;
+        if (!CanSelect(Selected)) Selected = Ability.Teleport;
 
         // the wheel cannot open in the middle of aiming
         if (!IsOpen && controls.Player.AbilityWheel.WasPressedThisFrame() && !controls.Player.AimUse.IsPressed()) Open();
@@ -83,7 +83,7 @@ public class AbilityWheel : MonoBehaviour
     // teleport always works gadgets need at least one and the hack kit is only used at cameras
     private bool CanSelect(Ability ability)
     {
-        if (ability == Ability.Blink) return true;
+        if (ability == Ability.Teleport) return true;
         if (ability == Ability.HackKit) return false;
         return inventory.Has(ability);
     }
@@ -139,7 +139,7 @@ public class AbilityWheel : MonoBehaviour
             // the hack kit is never picked here but its icon stays bright while the player has kits
             bool hasIt = ability == Ability.HackKit ? inventory.Has(ability) : canSelect;
             slotIcons[i].color = hasIt ? Color.white : unavailableIconColor;
-            slotTexts[i].text = ability == Ability.Blink
+            slotTexts[i].text = ability == Ability.Teleport
                 ? Names[i]
                 : Names[i] + "\n<color=" + CountColor + ">" + inventory.CountText(ability) + "</color>";
         }

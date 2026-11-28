@@ -24,8 +24,8 @@ MonoBehaviour:
   jumpHeight: 1
   leanDistance: 0.5
   leanAngle: 10
-  blinkMaxDistance: 15
-  blinkCooldown: 3
+  teleportMaxDistance: 15
+  teleportCooldown: 3
   aimTimeScale: 0.1
   throwSpeed: 14
   projectileGravity: 9.81

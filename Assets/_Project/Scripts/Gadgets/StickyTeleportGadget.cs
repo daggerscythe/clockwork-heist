@@ -1,15 +1,15 @@
 using UnityEngine;
 
 // teleports the player wherever it lands if they fit there or sticks there to be picked up again
-public class TeleportGadget : ThrownGadget
+public class StickyTeleportGadget : ThrownGadget
 {
     [SerializeField] private Collider pickupCollider; // off while flying so e can only find it after it lands
 
     private PlayerController player;
     private CharacterController playerBody;
 
-    // given back to the inventory as a teleport gadget
-    protected override Ability Kind => Ability.TeleportGadget;
+    // given back to the inventory as a sticky teleport
+    protected override Ability Kind => Ability.StickyTeleport;
 
     // grab the player parts after the base finds the player
     protected override void Awake()

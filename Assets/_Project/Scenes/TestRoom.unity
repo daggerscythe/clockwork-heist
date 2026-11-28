@@ -1199,7 +1199,7 @@ GameObject:
   - component: {fileID: 175325107}
   - component: {fileID: 175325108}
   m_Layer: 5
-  m_Name: SlotTeleport
+  m_Name: SlotStickyTeleport
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3795,7 +3795,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Blink
+  m_text: Teleport
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8fe95d10d8fefb34593a69e299e7c079, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: fa848fd7a4020e24b8f02a2397816ff8, type: 2}
@@ -5986,7 +5986,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5e90fd3a2e3c5704cbb396c8aaa2ecfc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BlinkAbility
+  m_EditorClassIdentifier: Assembly-CSharp::TeleportAbility
   settings: {fileID: 11400000, guid: bc467f1228eb17f45a7446bfac0940bc, type: 2}
   cameraTransform: {fileID: 961739753}
   wheel: {fileID: 442461404}
@@ -6082,7 +6082,7 @@ MonoBehaviour:
   cameraTransform: {fileID: 961739753}
   wheel: {fileID: 442461404}
   arcLine: {fileID: 238063244}
-  teleportGadgetPrefab: {fileID: 4107327279881753078, guid: f85d889b030241c4faa3659625b365cf, type: 3}
+  stickyTeleportPrefab: {fileID: 4107327279881753078, guid: f85d889b030241c4faa3659625b365cf, type: 3}
   decoyPrefab: {fileID: 1134893700429382642, guid: a0ff1b24d51111e4ea114ac2dc7c7cdc, type: 3}
 --- !u!114 &956272022
 MonoBehaviour:
@@ -6445,7 +6445,7 @@ MonoBehaviour:
   inventory: {fileID: 956272019}
   interact: {fileID: 956272018}
   wheel: {fileID: 442461404}
-  blink: {fileID: 956272015}
+  teleport: {fileID: 956272015}
   healthFill: {fileID: 778919588}
   coinsText: {fileID: 1868159477}
   promptPlate: {fileID: 468744499}
@@ -7183,7 +7183,7 @@ GameObject:
   - component: {fileID: 1085255509}
   - component: {fileID: 1085255510}
   m_Layer: 5
-  m_Name: SlotBlink
+  m_Name: SlotTeleport
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14688,7 +14688,7 @@ GameObject:
   - component: {fileID: 2138661406}
   - component: {fileID: 2138661405}
   m_Layer: 2
-  m_Name: BlinkMarker
+  m_Name: TeleportMarker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

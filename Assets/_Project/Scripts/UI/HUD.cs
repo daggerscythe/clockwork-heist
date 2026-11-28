@@ -9,7 +9,7 @@ public class HUD : MonoBehaviour
     [SerializeField] private PlayerInventory inventory;
     [SerializeField] private PlayerInteract interact;
     [SerializeField] private AbilityWheel wheel;
-    [SerializeField] private BlinkAbility blink;
+    [SerializeField] private TeleportAbility teleport;
     [SerializeField] private Image healthFill;
     [SerializeField] private TMP_Text coinsText;
     [SerializeField] private GameObject promptPlate; // smoked glass behind the prompt
@@ -64,7 +64,7 @@ public class HUD : MonoBehaviour
         coinsText.text = inventory.Coins.ToString();
 
         // while aiming teleport the prompt says how to cancel in place of what e does
-        bool aiming = blink.IsAiming;
+        bool aiming = teleport.IsAiming;
         string prompt = aiming ? cancelText : interact.Prompt;
         bool promptHasKey = !aiming && interact.PromptHasKey;
 
@@ -77,7 +77,7 @@ public class HUD : MonoBehaviour
         // what right click uses and how many are left
         Ability picked = wheel.Selected;
         abilityIcon.sprite = wheel.IconOf(picked);
-        abilityText.text = picked == Ability.Blink
+        abilityText.text = picked == Ability.Teleport
             ? AbilityWheel.NameOf(picked)
             : AbilityWheel.NameOf(picked) + "  <color=" + CountColor + ">\u00D7" + inventory.CountText(picked) + "</color>";
 
