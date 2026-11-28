@@ -15,11 +15,14 @@ public class SoundBank : ScriptableObject
     public float slowMoFade = 0.2f; // real s for that pitch to drop or come back
     public float musicFade = 1f; // real s for the chase music to fade in or out
     public float spottedStingVolume = 0.25f; // 0 to 1 the spotted sting goes through the sfx group at full level otherwise
+    public float objectiveStingVolume = 0.6f; // 0 to 1 how loud the objective sting plays
     public float walkStepLength = 1.4f; // m between steps when walking or crouching
     public float runStepLength = 1.9f; // m between steps when sprinting or running
     public float crouchStepVolume = 0.1f; // 0 to 1
     public float walkStepVolume = 0.3f; // 0 to 1
     public float runStepVolume = 0.5f; // 0 to 1
+    public float guardIdleGapMin = 8f; // s at least between a calm guard's whistles and coughs
+    public float guardIdleGapMax = 20f; // s at most between them
 
     public AudioClip[] stepMarble;
     public AudioClip[] stepWood;
@@ -57,6 +60,7 @@ public class SoundBank : ScriptableObject
     public AudioClip[] guardHurt;
     public AudioClip[] guardGiveUp;
     public AudioClip[] guardWakeUp;
+    public AudioClip[] guardIdle;
 
     public AudioClip alarmBell;
     public AudioClip gameOverSting;

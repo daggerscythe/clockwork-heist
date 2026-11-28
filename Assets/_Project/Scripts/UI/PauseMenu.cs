@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -9,6 +10,7 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private GameObject pausePanel; // dark backdrop and the pause buttons
     [SerializeField] private GameObject settingsPanel; // opens on top of the pause panel
     [SerializeField] private GameObject notesPanel; // opens on top of the pause panel like the settings
+    [SerializeField] private TMP_Text objectiveText; // one line under the pause buttons
     [SerializeField] private string mainMenuScene = "MainMenu"; // scene quit to main menu loads
 
     private bool inputWasOn; // the player scripts were on when the menu opened
@@ -67,6 +69,11 @@ public class PauseMenu : MonoBehaviour
         cursorVisible = Cursor.visible;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
+        // the floor's current objective or nothing on floors without one
+        LevelObjective objective = FindAnyObjectByType<LevelObjective>();
+        objectiveText.text = objective != null ? "Objective: " + objective.Text : "";
+
         pausePanel.SetActive(true);
     }
 

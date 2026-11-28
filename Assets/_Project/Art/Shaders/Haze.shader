@@ -22,7 +22,7 @@ Shader "Clockwork Heist/Haze"
             // the brightness setting where 1 is normal and above 1 lifts the dark parts and game options sets it
             float _Brightness;
 
-            static const float WobbleSize = 0.008; // part of the screen the edges can bend
+            static const float WobbleSize = 0.02; // part of the screen the edges can bend
             static const float BigWaves = 23.0; // large ripples across the screen
             static const float SmallWaves = 61.0; // small ripples laid over the large ones
             static const float BigSpeed = 3.0; // how fast the large ripples rise
@@ -43,7 +43,7 @@ Shader "Clockwork Heist/Haze"
                 float2 uv = input.texcoord;
 
                 // 0 in the middle of the screen and 1 out at the edges
-                float edge = smoothstep(0.25, 0.65, length(uv - 0.5)) * _HazeStrength;
+                float edge = smoothstep(0.25, 0.55, length(uv - 0.5)) * _HazeStrength;
                 float size = WobbleSize * edge;
 
                 half3 first = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv + Ripple(uv, _Time.y) * size).rgb;

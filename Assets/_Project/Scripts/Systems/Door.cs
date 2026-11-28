@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// a hinged door that e swings open and that can stay locked until the player has an objective
+// a hinged door that e swings open and shut and that can stay locked until the player has an objective
 public class Door : MonoBehaviour, ICheckpointState
 {
     [SerializeField] private Transform[] leaves; // parts that turn on their hinge and every second one turns the other way
@@ -13,7 +13,7 @@ public class Door : MonoBehaviour, ICheckpointState
     private float openAmount; // 0 closed to 1 open
     private bool wasOpen; // true when it was open at the last checkpoint
 
-    // true once it has been opened
+    // true while it is open or opening
     public bool IsOpen { get; private set; }
 
     // the prompt while it can't be opened or null when it can
@@ -26,18 +26,19 @@ public class Door : MonoBehaviour, ICheckpointState
         for (int i = 0; i < leaves.Length; i++) closedRotations[i] = leaves[i].localRotation;
     }
 
-    // starts the swing with a creak
-    public void Open()
+    // swings it open or shut with a creak
+    public void Toggle()
     {
-        IsOpen = true;
+        IsOpen = !IsOpen;
         Sfx.At(Sfx.Bank.doorOpen, transform.position);
     }
 
-    // swings the leaves open with an ease in and out
+    // swings the leaves toward open or shut with an ease in and out
     private void Update()
     {
-        if (!IsOpen || openAmount >= 1f) return;
-        openAmount = Mathf.Min(1f, openAmount + Time.deltaTime / openTime);
+        float target = IsOpen ? 1f : 0f;
+        if (openAmount == target) return;
+        openAmount = Mathf.MoveTowards(openAmount, target, Time.deltaTime / openTime);
         Turn(Mathf.SmoothStep(0f, 1f, openAmount));
     }
 

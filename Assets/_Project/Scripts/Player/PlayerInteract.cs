@@ -100,16 +100,18 @@ public class PlayerInteract : MonoBehaviour
             return;
         }
 
-        // a shut door opens unless it waits for an objective the player doesn't have yet
+        // a door opens or closes unless it waits for an objective the player doesn't have yet
         Door door = target != null ? target.GetComponentInParent<Door>() : null;
-        if (door != null && !door.IsOpen)
+        if (door != null)
         {
+            // an open door always closes and a shut one opens unless it waits for an objective
             holdTime = 0f;
-            string locked = door.LockedReason;
-            ShowPrompt(locked ?? "Open door", locked == null);
-            if (pressed && locked == null) door.Open();
+            string locked = door.IsOpen ? null : door.LockedReason;
+            ShowPrompt(locked ?? (door.IsOpen ? "Close door" : "Open door"), locked == null);
+            if (pressed && locked == null) door.Toggle();
             return;
         }
+
         EnemyHealth guard = target != null ? target.GetComponentInParent<EnemyHealth>() : null;
         Loot loot = target != null ? target.GetComponentInParent<Loot>() : null;
 

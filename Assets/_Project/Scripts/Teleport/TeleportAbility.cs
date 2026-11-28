@@ -11,9 +11,9 @@ public class TeleportAbility : MonoBehaviour
     [SerializeField] private Material legalMaterial; // green
     [SerializeField] private Material illegalMaterial; // red
 
-    private const float ShadowStep = 0.1f; // m between the checks back along the aim for the far edge of a shadow
+    private const float ShadowStep = 0.1f; // m between the checks back along the aim when aiming at a ceiling or into the air
     private const float FloorFacing = 0.5f; // a surface that faces up more than this is a floor and not a wall
-    private const float MinAirDistance = 2f; // m air targets closer than this are skipped so aiming at a lit spot never hops the player a step
+    private const float MinAirDistance = 2f; // m closest point of the aim that is checked for a floor below so the player never hops a step
 
     private PlayerController player;
     private CharacterController controller;
@@ -89,37 +89,55 @@ public class TeleportAbility : MonoBehaviour
         marker.gameObject.SetActive(false);
     }
 
-    // works out where the player would land and if that spot is in shadow
+    // works out where the player would land which is always on a surface or right against one
     private void FindTarget()
     {
         Vector3 origin = cameraTransform.position;
         Vector3 direction = cameraTransform.forward;
         bool ready = Time.time >= readyTime;
         bool hitSomething = Physics.Raycast(origin, direction, out RaycastHit hit, settings.teleportMaxDistance, solidMask, QueryTriggerInteraction.Ignore);
-        float reach = hitSomething ? hit.distance : settings.teleportMaxDistance;
+        isLegal = false;
+        landsOnFloor = true;
 
-        // the spot against the surface the aim hits when that spot is in shadow
-        if (hitSomething && TeleportSpot.Find(hit, controller.radius, controller.height, solidMask, out targetCenter) && InShadow(targetCenter))
+        // a floor or wall the aim hits is the spot and it only counts in shadow
+        if (hitSomething && hit.normal.y >= -FloorFacing)
         {
-            isLegal = ready;
             landsOnFloor = hit.normal.y > FloorFacing;
+            bool fits = TeleportSpot.Find(hit, controller.radius, controller.height, solidMask, out targetCenter);
+            if (!fits) targetCenter = SurfaceSpot(hit);
+            isLegal = ready && fits && InShadow(targetCenter);
             return;
         }
 
-        // otherwise the farthest point of the aim still in shadow so the player can drop onto a ledge whose top they can't see
+        // aimed at a ceiling or into the air so the player lands on the floor under the farthest point of the aim with a dark floor below
+        float reach = hitSomething ? hit.distance : settings.teleportMaxDistance;
         for (float distance = reach - controller.radius; distance > MinAirDistance; distance -= ShadowStep)
         {
-            Vector3 point = origin + direction * distance;
-            if (!InShadow(point) || !TeleportSpot.FitsAt(point, controller.radius, controller.height, solidMask)) continue;
-            targetCenter = point;
+            if (!DropToFloor(origin + direction * distance, out Vector3 landing) || !InShadow(landing)) continue;
+            targetCenter = landing;
             isLegal = ready;
-            landsOnFloor = false;
             return;
         }
 
-        // no shadow along the aim so the red marker shows where the aim ends
-        targetCenter = hitSomething ? hit.point + hit.normal * controller.radius : origin + direction * settings.teleportMaxDistance;
-        isLegal = false;
+        // nowhere dark to land so the red marker sits on the floor under the end of the aim
+        Vector3 end = origin + direction * (reach - controller.radius);
+        if (!DropToFloor(end, out targetCenter)) targetCenter = end;
+    }
+
+    // the standing spot on the floor straight below a point or false when there is no floor the capsule fits on
+    private bool DropToFloor(Vector3 point, out Vector3 center)
+    {
+        center = point;
+        if (!Physics.Raycast(point, Vector3.down, out RaycastHit floor, settings.teleportMaxDistance, solidMask, QueryTriggerInteraction.Ignore)) return false;
+        if (floor.normal.y <= FloorFacing) return false;
+        return TeleportSpot.Find(floor, controller.radius, controller.height, solidMask, out center);
+    }
+
+    // where the red marker sits against a surface without sinking into it
+    private Vector3 SurfaceSpot(RaycastHit hit)
+    {
+        float lift = Mathf.Max(0f, hit.normal.y) * (controller.height / 2f - controller.radius);
+        return hit.point + hit.normal * controller.radius + Vector3.up * lift;
     }
 
     // true when no part of the capsule at this center touches lamplight

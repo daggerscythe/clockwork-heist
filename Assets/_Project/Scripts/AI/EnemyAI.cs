@@ -27,8 +27,9 @@ public class EnemyAI : MonoBehaviour
     private float searchEndTime; // game time when looking around stops
     private float nextAttackTime; // game time the next hit can land
     private Decoy decoy; // decoy the guard is running at or null
-    private bool hasSpottedPlayer; // true once a whistleblower has been alerted by the player
+    private bool hasSpottedPlayer; // true from the moment the guard spots the player until he goes back to his route
     private float lostSightTimer; // s a whistleblower has gone without seeing the player since spotting them
+    private float nextIdleSound; // game time a calm guard whistles or coughs next
     private Alarm targetAlarm; // alarm a whistleblower is running for
     private bool isPulling; // true once he is at the alarm
     private float pullEndTime; // game time the alarm goes off
@@ -54,6 +55,9 @@ public class EnemyAI : MonoBehaviour
     // true for the red cap guards
     public bool IsWhistleblower => isWhistleblower;
 
+    // true while the guard remembers spotting the player so he can't be taken by surprise
+    public bool HasSpottedPlayer => hasSpottedPlayer;
+
     // game time of the last swing at the player or a decoy
     public float LastSwingTime { get; private set; } = float.NegativeInfinity;
 
@@ -66,6 +70,7 @@ public class EnemyAI : MonoBehaviour
         enemyMask = LayerMask.GetMask("Enemy");
         postPosition = transform.position;
         postRotation = transform.rotation;
+        nextIdleSound = Time.time + Random.Range(Sfx.Bank.guardIdleGapMin, Sfx.Bank.guardIdleGapMax);
     }
 
     // every guard starts on its routine
@@ -172,6 +177,13 @@ public class EnemyAI : MonoBehaviour
     // walk the route with a pause at each point or stand at the post
     private void Patrol()
     {
+        // now and then a calm guard whistles or coughs so the player can hear where he is
+        if (Time.time >= nextIdleSound)
+        {
+            nextIdleSound = Time.time + Random.Range(Sfx.Bank.guardIdleGapMin, Sfx.Bank.guardIdleGapMax);
+            Sfx.Voice(Sfx.Pick(Sfx.Bank.guardIdle), transform.position);
+        }
+
         if (!Arrived()) return;
 
         // a stationary guard turns back to the way it was placed
@@ -199,6 +211,9 @@ public class EnemyAI : MonoBehaviour
     // hit a decoy once in reach or look around once the spot is reached
     private void Suspicious()
     {
+        // a decoy another guard already hit is no longer a target
+        if (decoy != null && decoy.IsGone) decoy = null;
+
         // the decoy vanishes on the hit and a decoy someone else hit already counts as null
         if (decoy != null && Vector3.Distance(transform.position, decoy.transform.position) <= settings.enemyAttackRange)
         {

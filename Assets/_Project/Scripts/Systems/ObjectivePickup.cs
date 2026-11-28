@@ -20,7 +20,7 @@ public class ObjectivePickup : MonoBehaviour, ICheckpointState
         IsTaken = true;
         gameObject.SetActive(false);
         Sfx.Flat(Sfx.Bank.objectivePickup);
-        Sfx.Flat(Sfx.Bank.objectiveSting);
+        Sfx.Flat(Sfx.Bank.objectiveSting, Sfx.Bank.objectiveStingVolume);
         if (takenHint != "") FindAnyObjectByType<HUD>().ShowHint(takenHint);
     }
 

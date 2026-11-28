@@ -87,10 +87,10 @@ public class EnemyHealth : MonoBehaviour, ICheckpointState
         if (wakeLeft <= 0f) WakeUp();
     }
 
-    // true when the guard is not chasing and the point is outside its vision cone
+    // true when the guard is not chasing has not spotted the player since his last patrol and the point is outside his cone
     public bool IsUnaware(Vector3 point)
     {
-        return IsAlive && !ai.IsAlerted && !senses.InCone(point);
+        return IsAlive && !ai.IsAlerted && !ai.HasSpottedPlayer && !senses.InCone(point);
     }
 
     // a blade hit in open combat which also shows the guard where the player is

@@ -26,6 +26,7 @@ public class HackMinigame : MonoBehaviour
     [SerializeField] private TMP_Text timerText;
     [SerializeField] private TMP_Text warningText; // tells the player when guards are spotting them
     [SerializeField] private RectTransform markTemplate; // hidden ring copied onto every change found
+    [SerializeField, TextArea] private string howToPlayNote; // tutorial note shown the first time the feed comes up or empty for none
 
     private const float ResultTime = 1f; // s the result shows before the tablet goes down
     private const float WarningBeepGap = 1f; // s between warning beeps while a guard is onto the player
@@ -47,6 +48,7 @@ public class HackMinigame : MonoBehaviour
     private SecurityCamera target;
     private Camera viewCamera; // the player camera the tablet is held up to
     private Phase phase;
+    private bool howToPlayShown; // the how to play note only comes up once
     private float phaseStart; // game time the phase began
     private float phaseEnd; // game time the phase is over
     private float phaseLength; // s the phase lasts before any wrong click penalty
@@ -161,6 +163,14 @@ public class HackMinigame : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         titleText.text = "Memorize the room";
+
+        // the first hack explains the minigame and the card stops time so the countdown waits for it
+        if (howToPlayNote != "" && !howToPlayShown)
+        {
+            howToPlayShown = true;
+            GetComponent<HUD>().ShowNote(howToPlayNote);
+        }
+
         StartPhase(Phase.Memorize, settings.hackMemorizeTime);
     }
 
