@@ -21,8 +21,11 @@ public class SoundBank : ScriptableObject
     public float crouchStepVolume = 0.1f; // 0 to 1
     public float walkStepVolume = 0.3f; // 0 to 1
     public float runStepVolume = 0.5f; // 0 to 1
+    public float guardWalkStepVolume = 0.9f; // a guard's footsteps while walking
+    public float guardRunStepVolume = 1f; // a guard's footsteps while running
     public float guardIdleGapMin = 8f; // s at least between a calm guard's whistles and coughs
     public float guardIdleGapMax = 20f; // s at most between them
+    public float guardIdleRange = 10f; // m a calm guard's whistles and coughs carry
 
     public AudioClip[] stepMarble;
     public AudioClip[] stepWood;

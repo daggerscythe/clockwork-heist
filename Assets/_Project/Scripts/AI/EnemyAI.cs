@@ -181,7 +181,7 @@ public class EnemyAI : MonoBehaviour
         if (Time.time >= nextIdleSound)
         {
             nextIdleSound = Time.time + Random.Range(Sfx.Bank.guardIdleGapMin, Sfx.Bank.guardIdleGapMax);
-            Sfx.Voice(Sfx.Pick(Sfx.Bank.guardIdle), transform.position);
+            Sfx.Voice(Sfx.Pick(Sfx.Bank.guardIdle), transform.position, Sfx.Bank.guardIdleRange);
         }
 
         if (!Arrived()) return;

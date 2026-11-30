@@ -36,10 +36,10 @@ public static class Sfx
         Place(clip, Bank.sfxGroup, position, range > 0f ? range : Bank.sfxRange, volume, pitch);
     }
 
-    // a guard voice line at a point in the world
-    public static void Voice(AudioClip clip, Vector3 position)
+    // a guard voice line at a point in the world heard as far as the voice range or a shorter range
+    public static void Voice(AudioClip clip, Vector3 position, float range = 0f)
     {
-        Place(clip, Bank.voiceGroup, position, Bank.voiceRange, 1f, 1f);
+        Place(clip, Bank.voiceGroup, position, range > 0f ? range : Bank.voiceRange, 1f, 1f);
     }
 
     // a menu sound that plays while paused and keeps going through a scene change

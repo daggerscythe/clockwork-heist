@@ -78,7 +78,7 @@ public class Footsteps : MonoBehaviour
 
         if (player == null)
         {
-            float guardVolume = running ? Sfx.Bank.runStepVolume : Sfx.Bank.walkStepVolume;
+            float guardVolume = running ? Sfx.Bank.guardRunStepVolume : Sfx.Bank.guardWalkStepVolume;
             Sfx.At(clip, transform.position, Sfx.Bank.sfxRange, guardVolume, pitch);
             return;
         }

@@ -27,8 +27,11 @@ MonoBehaviour:
   crouchStepVolume: 0.1
   walkStepVolume: 0.5
   runStepVolume: 0.7
-  guardIdleGapMin: 8
-  guardIdleGapMax: 20
+  guardWalkStepVolume: 0.9
+  guardRunStepVolume: 1
+  guardIdleGapMin: 15
+  guardIdleGapMax: 60
+  guardIdleRange: 10
   stepMarble:
   - {fileID: 8300000, guid: c0dc8c236fd2a0343917fc034209624d, type: 3}
   - {fileID: 8300000, guid: 3a0f22b5fccefd94ebf1098fab87c1a9, type: 3}

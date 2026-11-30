@@ -70,7 +70,7 @@ MonoBehaviour:
   m_Name: PixelateRenderFeature
   m_EditorClassIdentifier: Assembly-CSharp::PixelateRenderFeature
   m_Active: 1
-  pixelHeight: 270
+  pixelHeight: 360
 --- !u!114 &6634323715667989500
 MonoBehaviour:
   m_ObjectHideFlags: 0

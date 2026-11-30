@@ -240,6 +240,17 @@
                 },
                 {
                     "name": "",
+                    "id": "f4f75f47-7a6f-4008-b083-e4b5d63fb3a0",
+                    "path": "<Keyboard>/c",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Crouch",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "a8046768-8ab3-41d5-bb6e-dc51c29dcb94",
                     "path": "<Keyboard>/leftShift",
                     "interactions": "",
