@@ -12,9 +12,18 @@ public class DecoyGadget : ThrownGadget
     // given back to the inventory as a decoy
     protected override Ability Kind => Ability.Decoy;
 
-    // stands where it lands on a floor or drops to the floor under a wall or guard it hit
+    // rides a carrier it lands in and otherwise stands where it lands on a floor or drops to the floor under a wall or guard it hit
     protected override void Land(RaycastHit hit)
     {
+        Carrier carrier = hit.collider.GetComponentInParent<Carrier>();
+        if (carrier != null)
+        {
+            Instantiate(decoyPrefab, hit.point, Quaternion.identity, carrier.transform);
+            Sfx.At(Sfx.Bank.decoySpawn, hit.point);
+            Destroy(gameObject);
+            return;
+        }
+
         Vector3 spot = hit.point;
         if (hit.normal.y < MinFloorUp && Physics.Raycast(hit.point + hit.normal * WallGap, Vector3.down, out RaycastHit floor, FloorSearch, solidMask, QueryTriggerInteraction.Ignore))
             spot = floor.point;

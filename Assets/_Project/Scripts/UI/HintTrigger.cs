@@ -7,6 +7,7 @@ public class HintTrigger : MonoBehaviour
     [SerializeField, TextArea] private string hint; // what the tip says
     [SerializeField] private HintTrigger[] twins; // other triggers with the same tip that count as shown too
     [SerializeField] private CameraPan pan; // camera move to what the tip is about or empty for none
+    [SerializeField] private bool objective; // an objective note that still shows when the tutorial is turned off
 
     private bool shown; // each tip only shows once
 
@@ -16,7 +17,8 @@ public class HintTrigger : MonoBehaviour
         if (shown || !other.CompareTag("Player")) return;
         shown = true;
         foreach (HintTrigger twin in twins) twin.shown = true;
-        if (pan != null) pan.Play(hint, true);
+        if (pan != null) pan.Play(hint, !objective);
+        else if (objective && GameOptions.TutorialOff) FindAnyObjectByType<HUD>().ShowHint(hint);
         else FindAnyObjectByType<HUD>().ShowNote(hint);
     }
 }

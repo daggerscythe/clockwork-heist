@@ -63,7 +63,7 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
         GameObject player = GameObject.FindWithTag("Player");
         playerStealth = player.GetComponent<PlayerStealth>();
         playerBody = player.GetComponent<CharacterController>();
-        sightMask = ~LayerMask.GetMask("Player", "Enemy", "ShadowVolume", "Ignore Raycast", "Interactable");
+        sightMask = ~LayerMask.GetMask("Player", "Enemy", "ShadowVolume", "Ignore Raycast", "Interactable", "Glass");
         enemyMask = LayerMask.GetMask("Enemy");
 
         cone = BuildCone();

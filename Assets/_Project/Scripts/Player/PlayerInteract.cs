@@ -114,9 +114,10 @@ public class PlayerInteract : MonoBehaviour
         {
             // an open door always closes and a shut one opens unless it waits for an objective
             holdTime = 0f;
-            string locked = door.IsOpen ? null : door.LockedReason;
+            string locked = door.IsOpen ? null : door.LockedReasonFor(transform.position);
             ShowPrompt(locked ?? (door.IsOpen ? "Close door" : "Open door"), locked == null);
             if (pressed && locked == null) door.Toggle();
+            else if (pressed) door.TryLocked();
             return;
         }
 

@@ -42,7 +42,7 @@ public static class Lamplight
     // collects every spot and point light since the moon never counts
     private static void FindLamps()
     {
-        blockMask = ~LayerMask.GetMask("Player", "Enemy", "ShadowVolume", "Interactable", "Ignore Raycast");
+        blockMask = ~LayerMask.GetMask("Player", "Enemy", "ShadowVolume", "Interactable", "Ignore Raycast", "Glass");
         List<Light> found = new List<Light>();
         foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
             if (light.type == LightType.Spot || light.type == LightType.Point) found.Add(light);

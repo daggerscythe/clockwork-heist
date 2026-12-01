@@ -10,6 +10,8 @@ public class LevelExit : MonoBehaviour
     [SerializeField] private float loadDelay = 2f; // real s before the next scene loads
     [SerializeField] private ObjectivePickup key; // objective the player needs before the exit lets them out or empty for none
     [SerializeField] private string lockedText = "Locked"; // tip shown while the player doesn't have the key
+    [SerializeField] private AudioClip clearedSound; // one shot when the floor clears like the lift gate or empty for none
+    [SerializeField] private AudioSource rideSound; // plays while the next floor loads like the lift moving or empty for none
 
     private float loadTime = -1f; // real time the next scene loads or below 0 until the player arrives
 
@@ -29,6 +31,8 @@ public class LevelExit : MonoBehaviour
         loadTime = Time.unscaledTime + loadDelay;
         GameManager.Instance.SetPlayerInput(false);
         hud.ShowHint(clearedText);
+        Sfx.Flat(clearedSound);
+        if (rideSound != null) rideSound.Play();
     }
 
     // loads the next scene once the wait is over

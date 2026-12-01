@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // a ghost copy of the player that keeps calling guards over until one hits it and then blows away like ash
-public class Decoy : MonoBehaviour
+public class Decoy : MonoBehaviour, ICarrierRider
 {
     [SerializeField] private GameSettings settings;
     [SerializeField] private Renderer ghost; // the see through model that fades while it breaks up
@@ -44,6 +44,13 @@ public class Decoy : MonoBehaviour
             EnemyAI guard = hit.GetComponentInParent<EnemyAI>();
             if (guard != null) guard.AttackDecoy(this);
         }
+    }
+
+    // a carrier that carried it tips it out onto the floor where it keeps calling
+    public void Release(Vector3 floorPoint)
+    {
+        transform.SetParent(null, true);
+        transform.SetPositionAndRotation(floorPoint, Quaternion.identity);
     }
 
     // a guard hit it so it starts to blow away

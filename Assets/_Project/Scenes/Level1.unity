@@ -4959,6 +4959,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1296180783}
     - target: {fileID: 5500814380236645158, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
+      propertyPath: nextScene
+      value: Level2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5500814380236645158, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
       propertyPath: lockedText
       value: Locked. The manager's keycard opens the service hatch.
       objectReference: {fileID: 0}
