@@ -91,6 +91,7 @@ public class GameSettings : ScriptableObject
     public float weaponSwitchTime = 0.3f; // s
     public float knockoutDuration = 60f; // s until the enemy wakes
     public float pickpocketHoldTime = 1.5f; // s
+    public float bodyHoldTime = 0.8f; // s e is held on a body to lift it while a shorter press only loots it
     public float bladeSwingTime = 0.4f; // s
     public float interactRange = 2f; // m reach for e
 

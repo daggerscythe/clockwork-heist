@@ -20,6 +20,7 @@ public class PlayerController : MonoBehaviour
     private const float VaultClearance = 0.05f; // m the feet clear the ledge before moving over it
     private const float RisePart = 0.6f; // share of the climb spent going up before going forward
     private const float SkinGap = 0.02f; // m the fit checks shrink the capsule so touching walls is fine
+    private const float GuardRadius = 0.4f; // m how wide a standing guard is solid around his feet
 
     private CharacterController controller;
     private PlayerControls controls;
@@ -189,8 +190,28 @@ public class PlayerController : MonoBehaviour
         // gravity pulls us down every frame
         verticalVelocity += Physics.gravity.y * Time.deltaTime;
 
-        Vector3 motion = horizontalVelocity + Vector3.up * verticalVelocity;
-        controller.Move(motion * Time.deltaTime);
+        // standing guards are solid so the player slides around them instead of walking into them
+        Vector3 step = KeepOutOfGuards(horizontalVelocity * Time.deltaTime);
+        controller.Move(step + Vector3.up * (verticalVelocity * Time.deltaTime));
+    }
+
+    // bends a step so it ends outside every standing guard and pushes the player out sideways if a guard walked in
+    private Vector3 KeepOutOfGuards(Vector3 step)
+    {
+        foreach (EnemyHealth guard in EnemyHealth.All)
+        {
+            if (!guard.IsAlive) continue;
+            Vector3 away = transform.position + step - guard.transform.position;
+            if (Mathf.Abs(away.y) > settings.capsuleHeight) continue;
+            away.y = 0f;
+            float overlap = controller.radius + GuardRadius - away.magnitude;
+            if (overlap <= 0f) continue;
+
+            // standing exactly on his spot pushes the player back the way they face
+            Vector3 push = away.sqrMagnitude > 0.0001f ? away.normalized : -transform.forward;
+            step += push * overlap;
+        }
+        return step;
     }
 
     // puts the camera at eye height then slides and tilts it for the lean

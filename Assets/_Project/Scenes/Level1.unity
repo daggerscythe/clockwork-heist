@@ -62566,6 +62566,10 @@ MonoBehaviour:
   arcLine: {fileID: 238063244}
   stickyTeleportPrefab: {fileID: 4107327279881753078, guid: f85d889b030241c4faa3659625b365cf, type: 3}
   decoyPrefab: {fileID: 1134893700429382642, guid: a0ff1b24d51111e4ea114ac2dc7c7cdc, type: 3}
+  stickyNote: Sticky Teleport takes you to wherever it lands on the ground. If it
+    lands on a moving object, it rides along and takes you to where it gets dropped.
+    Does not work if it lands in a space where you cannot fit, but you can pick it
+    back up.
 --- !u!114 &956272022
 MonoBehaviour:
   m_ObjectHideFlags: 0

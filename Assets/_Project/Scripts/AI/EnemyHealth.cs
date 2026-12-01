@@ -15,8 +15,10 @@ public class EnemyHealth : MonoBehaviour, ICheckpointState
 
     private const float LyingHeight = 0.4f; // m the lying body collider sits above the floor
     private const float StandUpSearch = 2f; // m to look for walkable floor when getting up
-    private const float FallTime = 0.7f; // s into the fall when the body hits the floor
     private float thudTime = -1f; // game time the fall thud plays or below 0 when none is waiting
+    
+    // s into the fall when the body hits the floor
+    public const float FallTime = 0.7f;
 
     // every active guard so others can look for bodies
     public static readonly List<EnemyHealth> All = new List<EnemyHealth>();
@@ -46,6 +48,12 @@ public class EnemyHealth : MonoBehaviour, ICheckpointState
 
     // true while stuffed in a stash where guards cannot see it
     public bool IsHidden { get; private set; }
+
+    // game time the guard last went down
+    public float DownTime { get; private set; } = -1f;
+
+    // where the body collider is which is the middle of a lying body
+    public Vector3 BodyPosition => body.position;
 
     // 1 right after the knock out and 0 when it wakes
     public float WakeFraction => wakeLeft / settings.knockoutDuration;
@@ -108,19 +116,26 @@ public class EnemyHealth : MonoBehaviour, ICheckpointState
         senses.NoticePlayer();
     }
 
-    // dead for good with no timer
+    // dead for good with no timer and a guard already out cold is finished off without falling again
     public void Kill()
     {
-        thudTime = Time.time + FallTime;
+        if (IsAlive) Fall();
         GoDown(Condition.Dead);
     }
 
     // out cold until the timer runs out
     public void KnockOut()
     {
-        thudTime = Time.time + FallTime;
+        Fall();
         wakeLeft = settings.knockoutDuration;
         GoDown(Condition.KnockedOut);
+    }
+
+    // starts the fall and the thud when the body reaches the floor
+    private void Fall()
+    {
+        DownTime = Time.time;
+        thudTime = Time.time + FallTime;
     }
 
     // picked up by the player so the whole guard leaves the world for now

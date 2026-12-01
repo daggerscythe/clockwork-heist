@@ -11,6 +11,7 @@ public class GadgetThrower : MonoBehaviour
     [SerializeField] private LineRenderer arcLine; // neutral color comes from its material
     [SerializeField] private ThrownGadget stickyTeleportPrefab;
     [SerializeField] private ThrownGadget decoyPrefab;
+    [SerializeField, TextArea] private string stickyNote; // note shown the first time a sticky teleport is thrown
 
     private const float PreviewStep = 0.05f; // s of flight between arc points
     private const int PreviewSteps = 60; // so the preview shows 3 s of flight
@@ -23,6 +24,7 @@ public class GadgetThrower : MonoBehaviour
     private int solidMask; // things a gadget can hit
     private bool isAiming;
     private readonly Vector3[] points = new Vector3[PreviewSteps + 1]; // arc points reused every frame
+    private static bool stickyNoteShown; // the sticky teleport note shows once each time the game runs
 
     // grab the inventory build the mask and hide the arc
     private void Awake()
@@ -125,5 +127,12 @@ public class GadgetThrower : MonoBehaviour
         ThrownGadget gadget = Instantiate(prefab, origin, Quaternion.identity);
         gadget.Launch(origin, cameraTransform.forward * settings.throwSpeed);
         Sfx.Flat(Sfx.Bank.gadgetThrow);
+
+        // the first sticky teleport explains how it works while it is in the air
+        if (wheel.Selected == Ability.StickyTeleport && !stickyNoteShown && stickyNote != "")
+        {
+            stickyNoteShown = true;
+            FindAnyObjectByType<HUD>().ShowNote(stickyNote);
+        }
     }
 }

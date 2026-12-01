@@ -23,11 +23,12 @@ public static class Sfx
         return clips[Random.Range(0, clips.Length)];
     }
 
-    // a sound from the player that is the same in both ears
-    public static void Flat(AudioClip clip, float volume = 1f, float pitch = 1f)
+    // a sound from the player that is the same in both ears and its source so it can be stopped early
+    public static AudioSource Flat(AudioClip clip, float volume = 1f, float pitch = 1f)
     {
         AudioSource source = Make(clip, Bank.sfxGroup, volume, pitch);
         if (source != null) source.Play();
+        return source;
     }
 
     // a sound at a point in the world that fades to nothing at the range in m

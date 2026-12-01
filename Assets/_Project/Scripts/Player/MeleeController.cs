@@ -62,7 +62,17 @@ public class MeleeController : MonoBehaviour
         if (!Physics.SphereCast(cameraTransform.position, HitRadius, cameraTransform.forward, out RaycastHit hit, settings.takedownRange, hitMask, QueryTriggerInteraction.Ignore)) return;
 
         EnemyHealth target = hit.collider.GetComponentInParent<EnemyHealth>();
-        if (target == null || !target.IsAlive) return;
+        if (target == null) return;
+
+        // the blade finishes off a guard who is out cold and the club does nothing to him
+        if (target.IsKnockedOut)
+        {
+            if (!bladeOut) return;
+            HitSound(hit.point);
+            target.Kill();
+            return;
+        }
+        if (!target.IsAlive) return;
 
         // unaware and the player is outside its cone so this is a silent takedown
         if (target.IsUnaware(cameraTransform.position))

@@ -14,13 +14,18 @@ public class PlayerInteract : MonoBehaviour
     private const float DropDistance = 0.8f; // m in front of the player a body is put down
     private const float WaistHeight = 0.5f; // m up from the feet where the drop checks for walls
     private const float FloorSearch = 3f; // m down to look for floor under a dropped body
+    private const float TapTime = 0.2f; // s of holding e on a body before the rustle and the bar start
 
     private PlayerController player;
     private PlayerInventory inventory;
     private PlayerControls controls;
     private int lookMask; // things the player can look at or that block the view
     private EnemyHealth carried; // body on the shoulder or null
-    private float holdTime; // s e has been held for a pickpocket
+    private float holdTime; // s e has been held for a pickpocket or on a body
+    private float holdLength = 1f; // s the current hold takes to fill
+    private float holdDelay; // s into the hold before the bar shows so a tap never flashes it
+    private EnemyHealth heldBody; // body e was pressed on and is still held on or null
+    private AudioSource rustle; // pickpocket rustle playing during a hold on a body
 
     // what e does right now for the hud and empty when nothing
     public string Prompt { get; private set; } = "";
@@ -28,8 +33,8 @@ public class PlayerInteract : MonoBehaviour
     // true when the prompt is something e does so the hud shows the key
     public bool PromptHasKey { get; private set; }
 
-    // 0 to 1 of the pickpocket hold
-    public float HoldFraction => holdTime / settings.pickpocketHoldTime;
+    // 0 to 1 of the pickpocket hold or the hold to lift a body
+    public float HoldFraction => holdTime <= holdDelay ? 0f : (holdTime - holdDelay) / (holdLength - holdDelay);
 
     // grab components and build the mask
     private void Awake()
@@ -62,6 +67,9 @@ public class PlayerInteract : MonoBehaviour
         Collider target = looking && hit.distance <= settings.interactRange ? hit.collider : null;
         SecurityCamera aimedCamera = looking ? hit.collider.GetComponentInParent<SecurityCamera>() : null;
         bool pressed = controls.Player.Interact.WasPressedThisFrame();
+
+        // looking away from a body ends the hold on it
+        if (heldBody != null && (target == null || target.GetComponentInParent<EnemyHealth>() != heldBody)) EndBodyHold();
 
         if (carried != null)
         {
@@ -115,18 +123,20 @@ public class PlayerInteract : MonoBehaviour
         EnemyHealth guard = target != null ? target.GetComponentInParent<EnemyHealth>() : null;
         Loot loot = target != null ? target.GetComponentInParent<Loot>() : null;
 
-        // a knocked out or dead guard can be looted and lifted
+        // a knocked out or dead guard is looted with a tap and lifted by holding
         if (guard != null && guard.IsDown)
         {
-            holdTime = 0f;
-            ShowPrompt("Pick up body", true);
-            if (pressed) PickUp(guard, loot);
+            bool hasLoot = loot != null && loot.HasCoins;
+            ShowPrompt(hasLoot ? "Loot   Hold to pick up" : "Hold to pick up", true);
+            HoldBody(guard, loot, pressed);
             return;
         }
 
         // an unaware guard with coins can be pickpocketed from behind
         if (guard != null && loot != null && loot.HasCoins && guard.IsUnaware(cameraTransform.position))
         {
+            holdLength = settings.pickpocketHoldTime;
+            holdDelay = 0f;
             ShowPrompt("Hold to pickpocket", true);
             HoldPickpocket(loot);
             return;
@@ -194,6 +204,44 @@ public class PlayerInteract : MonoBehaviour
         bool whistleblower = body != null && body.GetComponent<EnemyAI>().IsWhistleblower;
         carriedGuard.SetActive(body != null && !whistleblower);
         carriedWhistleblower.SetActive(whistleblower);
+    }
+
+    // a press on a body loots it when let go and holding on lifts it with a rustle while held
+    private void HoldBody(EnemyHealth body, Loot loot, bool pressed)
+    {
+        if (pressed)
+        {
+            heldBody = body;
+            holdTime = 0f;
+            holdLength = settings.bodyHoldTime;
+            holdDelay = TapTime;
+        }
+
+        // the hold only counts when e went down on this body
+        if (heldBody != body) return;
+
+        // letting go before the body is lifted only loots it
+        if (!controls.Player.Interact.IsPressed())
+        {
+            EndBodyHold();
+            if (loot != null) TakeCoins(loot);
+            return;
+        }
+
+        holdTime += Time.deltaTime;
+        if (holdTime >= TapTime && rustle == null) rustle = Sfx.Flat(Sfx.Bank.pickpocketRustle);
+        if (holdTime < holdLength) return;
+        EndBodyHold();
+        PickUp(body, loot);
+    }
+
+    // stops a hold on a body and its rustle
+    private void EndBodyHold()
+    {
+        if (rustle != null) rustle.Stop();
+        rustle = null;
+        heldBody = null;
+        holdTime = 0f;
     }
 
     // holding e fills up and then takes the coins and letting go starts over
