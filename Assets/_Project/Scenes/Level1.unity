@@ -20135,15 +20135,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 74556027243774804, guid: 10e2394b40668844583af99024bb3a80, type: 3}
       propertyPath: m_Range
-      value: 9.206316
+      value: 8.333616
       objectReference: {fileID: 0}
     - target: {fileID: 74556027243774804, guid: 10e2394b40668844583af99024bb3a80, type: 3}
       propertyPath: m_SpotAngle
-      value: 114.07128
+      value: 108.35389
       objectReference: {fileID: 0}
     - target: {fileID: 74556027243774804, guid: 10e2394b40668844583af99024bb3a80, type: 3}
       propertyPath: m_InnerSpotAngle
-      value: 73.32275
+      value: 95.77222
       objectReference: {fileID: 0}
     - target: {fileID: 1340067895043526050, guid: 10e2394b40668844583af99024bb3a80, type: 3}
       propertyPath: m_Name
@@ -34321,7 +34321,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4934171069790349010, guid: 72d5dbe287f281e4f8806c83e8a9b9a3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 46.5
+      value: 47.271
       objectReference: {fileID: 0}
     - target: {fileID: 4934171069790349010, guid: 72d5dbe287f281e4f8806c83e8a9b9a3, type: 3}
       propertyPath: m_LocalPosition.y
@@ -34329,7 +34329,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4934171069790349010, guid: 72d5dbe287f281e4f8806c83e8a9b9a3, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 32.333332
+      value: 33.118
       objectReference: {fileID: 0}
     - target: {fileID: 4934171069790349010, guid: 72d5dbe287f281e4f8806c83e8a9b9a3, type: 3}
       propertyPath: m_LocalRotation.w
@@ -45189,7 +45189,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4934171069790349010, guid: 72d5dbe287f281e4f8806c83e8a9b9a3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 46.5
+      value: 47.358
       objectReference: {fileID: 0}
     - target: {fileID: 4934171069790349010, guid: 72d5dbe287f281e4f8806c83e8a9b9a3, type: 3}
       propertyPath: m_LocalPosition.y
@@ -45197,7 +45197,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4934171069790349010, guid: 72d5dbe287f281e4f8806c83e8a9b9a3, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 25.666666
+      value: 27.042
       objectReference: {fileID: 0}
     - target: {fileID: 4934171069790349010, guid: 72d5dbe287f281e4f8806c83e8a9b9a3, type: 3}
       propertyPath: m_LocalRotation.w
@@ -57921,8 +57921,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6716587943877440277, guid: 18dbb28c8c4cc5146bda7ad87e7fc31f, type: 3}
       propertyPath: hint
-      value: The manager's office is across the lobby on the north gallery. Your
-        objective is the keycard in the office.
+      value: The manager's office is across the main entrance on the north gallery.
+        Your objective is the keycard in the office.
       objectReference: {fileID: 0}
     - target: {fileID: 6716587943877440277, guid: 18dbb28c8c4cc5146bda7ad87e7fc31f, type: 3}
       propertyPath: twins.Array.size
@@ -65907,6 +65907,68 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 90}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0}
+--- !u!1001 &1016024286
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1773579280}
+    m_Modifications:
+    - target: {fileID: 4224013094172148182, guid: 326844cc368968843a0f39751bf19413, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 47.984
+      objectReference: {fileID: 0}
+    - target: {fileID: 4224013094172148182, guid: 326844cc368968843a0f39751bf19413, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4224013094172148182, guid: 326844cc368968843a0f39751bf19413, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 24.999
+      objectReference: {fileID: 0}
+    - target: {fileID: 4224013094172148182, guid: 326844cc368968843a0f39751bf19413, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 4224013094172148182, guid: 326844cc368968843a0f39751bf19413, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4224013094172148182, guid: 326844cc368968843a0f39751bf19413, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 4224013094172148182, guid: 326844cc368968843a0f39751bf19413, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4224013094172148182, guid: 326844cc368968843a0f39751bf19413, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4224013094172148182, guid: 326844cc368968843a0f39751bf19413, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 4224013094172148182, guid: 326844cc368968843a0f39751bf19413, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4791665604165538076, guid: 326844cc368968843a0f39751bf19413, type: 3}
+      propertyPath: m_Name
+      value: DR3 Records Gallery Door
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 326844cc368968843a0f39751bf19413, type: 3}
+--- !u!4 &1016024287 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4224013094172148182, guid: 326844cc368968843a0f39751bf19413, type: 3}
+  m_PrefabInstance: {fileID: 1016024286}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &1020246749
 Mesh:
   m_ObjectHideFlags: 0
@@ -70579,9 +70641,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5917074158817090179, guid: 494cccc4c89bc6d42ac689ed7a8238cc, type: 3}
       propertyPath: note
-      value: Pick Sleep Dart on the wheel. Aim with right click and release to fire.
-        A dart puts any guard to sleep, even one who has seen you. Darts drop a little
-        over distance.
+      value: 'Pick Sleep Dart on the wheel. A dart puts any guard to sleep for 60s.
+
+
+        Aim:
+        hold right click
+
+        Fire: release right click'
       objectReference: {fileID: 0}
     - target: {fileID: 5917074158817090179, guid: 494cccc4c89bc6d42ac689ed7a8238cc, type: 3}
       propertyPath: amount
@@ -73498,8 +73564,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6716587943877440277, guid: 18dbb28c8c4cc5146bda7ad87e7fc31f, type: 3}
       propertyPath: hint
-      value: The manager's office is across the lobby on the north gallery. Your
-        objective is the keycard in the office.
+      value: The manager's office is across the main entrance on the north gallery.
+        Your objective is the keycard in the office.
       objectReference: {fileID: 0}
     - target: {fileID: 6716587943877440277, guid: 18dbb28c8c4cc5146bda7ad87e7fc31f, type: 3}
       propertyPath: twins.Array.size
@@ -74868,7 +74934,7 @@ PrefabInstance:
 
 
         A Decoy''s
-        murmur pulls nearby guards to it. Throw one away from the doorway he guards,
+        whistle pulls nearby guards to it. Throw one away from the doorway he guards,
         then slip past.'
       objectReference: {fileID: 0}
     - target: {fileID: 8003151541793365586, guid: 642f66c0ef0b84541874aa3d97a4beb4, type: 3}
@@ -80424,7 +80490,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8852458229941469151, guid: 44ae2375cd6d1884986dcfb092152501, type: 3}
       propertyPath: m_Range
-      value: 2.6279058
+      value: 3.4691906
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -82008,7 +82074,7 @@ PrefabInstance:
     - target: {fileID: 6716587943877440277, guid: 18dbb28c8c4cc5146bda7ad87e7fc31f, type: 3}
       propertyPath: hint
       value: Hold right click to aim Teleport and release to go. You can only teleport
-        to unlit areas.
+        to areas in shadows.
       objectReference: {fileID: 0}
     - target: {fileID: 8968693996086099726, guid: 18dbb28c8c4cc5146bda7ad87e7fc31f, type: 3}
       propertyPath: m_Name
@@ -85616,6 +85682,68 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1001 &1321337570
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1968758517}
+    m_Modifications:
+    - target: {fileID: 7398933236162206992, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+      propertyPath: m_Name
+      value: Lobby_Wall_Door
+      objectReference: {fileID: 0}
+    - target: {fileID: 7918905115727611818, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 47.984
+      objectReference: {fileID: 0}
+    - target: {fileID: 7918905115727611818, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7918905115727611818, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 24.999
+      objectReference: {fileID: 0}
+    - target: {fileID: 7918905115727611818, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 7918905115727611818, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7918905115727611818, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 7918905115727611818, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7918905115727611818, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7918905115727611818, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 7918905115727611818, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+--- !u!4 &1321337571 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7918905115727611818, guid: d7ed58158dc28f74580fc14085149b18, type: 3}
+  m_PrefabInstance: {fileID: 1321337570}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1323018216
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -86048,7 +86176,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8837720311928420685, guid: 642f66c0ef0b84541874aa3d97a4beb4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 46.5
+      value: 47.358
       objectReference: {fileID: 0}
     - target: {fileID: 8837720311928420685, guid: 642f66c0ef0b84541874aa3d97a4beb4, type: 3}
       propertyPath: m_LocalPosition.y
@@ -86056,7 +86184,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8837720311928420685, guid: 642f66c0ef0b84541874aa3d97a4beb4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 25.666666
+      value: 27.042
       objectReference: {fileID: 0}
     - target: {fileID: 8837720311928420685, guid: 642f66c0ef0b84541874aa3d97a4beb4, type: 3}
       propertyPath: m_LocalRotation.w
@@ -112960,6 +113088,7 @@ Transform:
   - {fileID: 482742171}
   - {fileID: 157418140}
   - {fileID: 326953464}
+  - {fileID: 1016024287}
   m_Father: {fileID: 938166461}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1774952452
@@ -116822,7 +116951,7 @@ PrefabInstance:
     - target: {fileID: 6716587943877440277, guid: 18dbb28c8c4cc5146bda7ad87e7fc31f, type: 3}
       propertyPath: hint
       value: Hide a downed guard in a wardrobe or crate. Other guards will be alerted
-        if they see a bod. Knocked out guards wake up after 60s.
+        if they see a body. Knocked out guards wake up after 60s.
       objectReference: {fileID: 0}
     - target: {fileID: 8968693996086099726, guid: 18dbb28c8c4cc5146bda7ad87e7fc31f, type: 3}
       propertyPath: m_Name
@@ -126940,7 +127069,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8852458229941469151, guid: 44ae2375cd6d1884986dcfb092152501, type: 3}
       propertyPath: m_Range
-      value: 3.4317875
+      value: 5.327261
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -127394,6 +127523,7 @@ Transform:
   - {fileID: 1160908338}
   - {fileID: 814522595}
   - {fileID: 403090740}
+  - {fileID: 1321337571}
   - {fileID: 1921486357}
   - {fileID: 51014941}
   - {fileID: 97211890}
@@ -127518,11 +127648,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5640431718421003429, guid: 7ef8dc8cd5216294f9bbbf4c30aec0a4, type: 3}
       propertyPath: m_SpotAngle
-      value: 145.20197
+      value: 126.3401
       objectReference: {fileID: 0}
     - target: {fileID: 5640431718421003429, guid: 7ef8dc8cd5216294f9bbbf4c30aec0a4, type: 3}
       propertyPath: m_InnerSpotAngle
-      value: 118.67523
+      value: 86.33621
       objectReference: {fileID: 0}
     - target: {fileID: 7452045723408406409, guid: 7ef8dc8cd5216294f9bbbf4c30aec0a4, type: 3}
       propertyPath: m_Name
@@ -133484,11 +133614,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3203980103853262298, guid: cb4139ef622e60b4e8b18fde0e77b7b7, type: 3}
       propertyPath: m_SpotAngle
-      value: 129.36594
+      value: 119.99681
       objectReference: {fileID: 0}
     - target: {fileID: 3203980103853262298, guid: cb4139ef622e60b4e8b18fde0e77b7b7, type: 3}
       propertyPath: m_InnerSpotAngle
-      value: 97.91082
+      value: 88.391754
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
