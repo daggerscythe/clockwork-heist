@@ -1,14 +1,16 @@
 using UnityEngine;
 
-// a hinged door that e swings open and shut and that can stay locked until the player has an objective
+// a hinged door that e swings open and shut and that can be locked for good or until the player has an objective or from one side
 public class Door : MonoBehaviour, ICheckpointState
 {
     [SerializeField] private Transform[] leaves; // parts that turn on their hinge and every second one turns the other way
     [SerializeField] private float openAngle = 95f; // degrees the leaves turn and negative swings them the other way
     [SerializeField] private float openTime = 0.6f; // s to swing fully open
-    [SerializeField] private ObjectivePickup key; // objective that unlocks it or empty for a door that is never locked
-    [SerializeField] private string lockedText = "Locked"; // prompt while the player doesn't have the key
-    [SerializeField] private Transform latchSide; // empty in the room the door opens from without the key or empty for locked both ways
+    [SerializeField] private bool alwaysLocked; // locked from both sides for good like the bank's front doors
+    [SerializeField] private ObjectivePickup key; // objective that unlocks it from both sides or empty for none
+    [SerializeField] private Transform latchSide; // empty in the room the door always opens from or empty for none
+    [SerializeField] private string lockedText = "Locked"; // prompt while it is locked from both sides
+    [SerializeField] private string otherSideText = "Locked from the other side"; // prompt from the side away from the latch
     [SerializeField] private CameraPan lockedPan; // camera move the first time e is pressed while locked or empty for none
     [SerializeField, TextArea] private string lockedNote; // objective note after the locked pan
 
@@ -20,15 +22,19 @@ public class Door : MonoBehaviour, ICheckpointState
     // true while it is open or opening
     public bool IsOpen { get; private set; }
 
-    // the prompt while it can't be opened or null when it can
-    public string LockedReason => key != null && !key.IsTaken ? lockedText : null;
-
     // the prompt while it can't be opened from where the player stands or null when it can
     public string LockedReasonFor(Vector3 point)
     {
-        if (key == null || key.IsTaken) return null;
+        // a door that never opens is locked from both sides
+        if (alwaysLocked) return lockedText;
+
+        // the latch side always opens it and a taken key opens it from anywhere
         if (latchSide != null && Vector3.Dot(point - transform.position, latchSide.position - transform.position) > 0f) return null;
-        return lockedText;
+        if (key != null && key.IsTaken) return null;
+
+        // locked from one side says so and a key alone locks it from both sides
+        if (latchSide != null) return otherSideText;
+        return key != null ? lockedText : null;
     }
 
     // remember how the leaves were placed

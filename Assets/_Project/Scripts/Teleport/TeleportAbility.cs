@@ -35,7 +35,7 @@ public class TeleportAbility : MonoBehaviour
     {
         player = GetComponent<PlayerController>();
         controller = GetComponent<CharacterController>();
-        solidMask = ~LayerMask.GetMask("Player", "ShadowVolume", "Ignore Raycast");
+        solidMask = ~LayerMask.GetMask("Player", "ShadowVolume", "Ignore Raycast", "Interactable");
         marker.gameObject.SetActive(false);
     }
 

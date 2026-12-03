@@ -11,6 +11,9 @@ public class PlayerHealth : MonoBehaviour
     // health from 0 to 1 for the health bar
     public float HealthFraction => Health / settings.playerMaxHealth;
 
+    // real time of the last hit for the red flash
+    public float LastHitTime { get; private set; } = float.NegativeInfinity;
+
     // start at full health
     private void Awake()
     {
@@ -20,6 +23,7 @@ public class PlayerHealth : MonoBehaviour
     // lose health and end the run at zero unless the unlimited health cheat is on
     public void TakeDamage(float amount)
     {
+        LastHitTime = Time.unscaledTime;
         Sfx.Flat(Sfx.Bank.batonHit);
         Sfx.Flat(Sfx.Pick(Sfx.Bank.playerHurt));
         if (Health <= 0f || GameOptions.UnlimitedHealth) return;

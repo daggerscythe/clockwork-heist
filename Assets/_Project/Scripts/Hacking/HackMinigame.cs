@@ -8,7 +8,7 @@ using UnityEngine.UI;
 public class HackMinigame : MonoBehaviour
 {
     private enum Phase { Closed, Raising, Memorize, Glitch, Find, Result, Lowering }
-    private enum Change { Move, Turn, Vanish }
+    private enum Change { Move, Turn }
 
     [SerializeField] private GameSettings settings;
     [SerializeField] private PlayerController player;
@@ -42,7 +42,6 @@ public class HackMinigame : MonoBehaviour
     private readonly List<Transform> changed = new List<Transform>(); // props changed for this try
     private readonly List<Vector3> changedFrom = new List<Vector3>(); // where each changed prop was
     private readonly List<Quaternion> turnedFrom = new List<Quaternion>(); // how each changed prop was turned
-    private readonly List<Renderer> hidden = new List<Renderer>(); // renderers switched off for vanished props
     private readonly List<Transform> notFound = new List<Transform>(); // changed props not clicked yet
     private readonly List<GameObject> marks = new List<GameObject>(); // rings on the changes found
     private SecurityCamera target;
@@ -279,7 +278,6 @@ public class HackMinigame : MonoBehaviour
             {
                 case Change.Move: prop.position += side * (RandomSign() * settings.hackShiftDistance); break;
                 case Change.Turn: prop.Rotate(0f, RandomSign() * TurnAngle, 0f, Space.World); break;
-                case Change.Vanish: Hide(prop); break;
             }
         }
 
@@ -291,16 +289,6 @@ public class HackMinigame : MonoBehaviour
     private static float RandomSign()
     {
         return Random.value < 0.5f ? -1f : 1f;
-    }
-
-    // switches off what draws a prop but leaves its collider so clicking where it was still hits it
-    private void Hide(Transform prop)
-    {
-        foreach (Renderer part in prop.GetComponentsInChildren<Renderer>())
-        {
-            part.enabled = false;
-            hidden.Add(part);
-        }
     }
 
     // true when a point is inside the feed picture and in front of the camera
@@ -415,12 +403,10 @@ public class HackMinigame : MonoBehaviour
     private void PutPropsBack()
     {
         for (int i = 0; i < changed.Count; i++) changed[i].SetPositionAndRotation(changedFrom[i], turnedFrom[i]);
-        foreach (Renderer part in hidden) part.enabled = true;
 
         changed.Clear();
         changedFrom.Clear();
         turnedFrom.Clear();
-        hidden.Clear();
         notFound.Clear();
         Physics.SyncTransforms();
     }

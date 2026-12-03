@@ -37,21 +37,25 @@ public class GameSettings : ScriptableObject
     [Header("Enemies")]
     public float visionConeAngle = 60f; // degrees front facing
     public float visionMaxDistance = 15f; // m
+    public float visionCloseRange = 2.5f; // m flat distance inside which a guard also sees down to his feet
     public float enemyWalkSpeed = 2f; // m/s
     public float enemyRunSpeed = 5f; // m/s
     public float enemyMaxHealth = 100f;
     public float enemyHitDamage = 20f;
     public float enemyAttackRange = 1.5f; // m
     public float enemyAttackInterval = 1f; // s
+    public float enemySwingHitTime = 0.35f; // s from the start of a swing until the baton comes down
     public float confusionTime = 5f; // s
     public float alertShoutRadius = 12f; // m
     public float bodySearchTime = 10f; // s after seeing a body
     public float wakeSearchTime = 5f; // s after waking up
 
     [Header("Detection (multipliers apply to time-to-detect)")]
+    public float detectTimePointBlank = 0.1f; // s right next to the guard
     public float detectTimeClose = 0.5f; // s
     public float detectTimeFar = 1.5f; // s
     public float closeDistance = 5f; // m
+    public float pointBlankDistance = 1.5f; // m
     public float darkTimeMultiplier = 2f; // in shadow detection takes 2x longer
     public float crouchTimeMultiplier = 1.5f;
     public float sprintTimeMultiplier = 0.7f;
@@ -66,12 +70,14 @@ public class GameSettings : ScriptableObject
     [Header("Decoy")]
     public float decoySoundRadius = 12f; // m
     public float decoyConfusionTime = 4f; // s
+    public int decoyHits = 3; // baton hits a decoy takes before it blows away
 
     [Header("Security cameras")]
     public float cameraConeAngle = 60f; // degrees
     public float cameraRange = 12f; // m
     public float cameraAlertRadius = 20f; // m
-    public float cameraReportTime = 3f; // s a camera holds still after calling guards
+    public float cameraReportTime = 3f; // s a camera stays red after calling guards and waits before calling them again
+    public float cameraTurnSpeed = 90f; // degrees per s a camera turns to follow the player or a body
 
     [Header("Camera hacking minigame")]
     public float hackMemorizeTime = 3f; // s

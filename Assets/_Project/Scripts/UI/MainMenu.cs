@@ -31,6 +31,7 @@ public class MainMenu : MonoBehaviour
     {
         // a new run starts with the tutorial on
         GameOptions.SetTutorialOff(false);
+        RunState.Clear();
         SceneManager.LoadScene(firstScene);
     }
 

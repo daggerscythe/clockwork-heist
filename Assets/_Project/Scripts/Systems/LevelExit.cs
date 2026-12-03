@@ -33,6 +33,7 @@ public class LevelExit : MonoBehaviour
         hud.ShowHint(clearedText);
         Sfx.Flat(clearedSound);
         if (rideSound != null) rideSound.Play();
+        FindAnyObjectByType<PlayerInventory>().CarryToNextFloor();
     }
 
     // loads the next scene once the wait is over

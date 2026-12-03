@@ -158,12 +158,13 @@ public class PlayerController : MonoBehaviour
         // leaning plants the feet so a and d only lean
         Vector2 input = isLeaning ? Vector2.zero : controls.Player.Move.ReadValue<Vector2>();
 
-        // sprint only works while moving and not crouched or carrying
-        IsSprinting = controls.Player.Run.IsPressed() && !IsCrouching && !IsCarrying && input.sqrMagnitude > 0.01f;
+        // sprint only works while moving and not crouched and with a body it only brings back the walk
+        bool runHeld = controls.Player.Run.IsPressed() && !IsCrouching && input.sqrMagnitude > 0.01f;
+        IsSprinting = runHeld && !IsCarrying;
 
-        // pick the speed for the current state and carrying a body is as slow as crouching
+        // pick the speed for the current state and carrying a body is as slow as crouching unless sprint is held
         float speed = settings.playerWalkSpeed;
-        if (IsCrouching || IsCarrying) speed = settings.playerCrouchSpeed;
+        if (IsCrouching || (IsCarrying && !runHeld)) speed = settings.playerCrouchSpeed;
         else if (IsSprinting) speed = settings.playerSprintSpeed;
 
         // build the direction from the input and cap it so diagonals are not faster
@@ -195,21 +196,22 @@ public class PlayerController : MonoBehaviour
         controller.Move(step + Vector3.up * (verticalVelocity * Time.deltaTime));
     }
 
-    // bends a step so it ends outside every standing guard and pushes the player out sideways if a guard walked in
+    // takes away the part of a step that would walk into a standing guard so the player slides along him and is never pushed
     private Vector3 KeepOutOfGuards(Vector3 step)
     {
         foreach (EnemyHealth guard in EnemyHealth.All)
         {
             if (!guard.IsAlive) continue;
-            Vector3 away = transform.position + step - guard.transform.position;
-            if (Mathf.Abs(away.y) > settings.capsuleHeight) continue;
-            away.y = 0f;
-            float overlap = controller.radius + GuardRadius - away.magnitude;
-            if (overlap <= 0f) continue;
+            Vector3 fromGuard = transform.position - guard.transform.position;
+            if (Mathf.Abs(fromGuard.y) > settings.capsuleHeight) continue;
+            fromGuard.y = 0f;
+            Vector3 next = fromGuard + new Vector3(step.x, 0f, step.z);
+            if (next.magnitude >= controller.radius + GuardRadius || fromGuard.sqrMagnitude < 0.0001f) continue;
 
-            // standing exactly on his spot pushes the player back the way they face
-            Vector3 push = away.sqrMagnitude > 0.0001f ? away.normalized : -transform.forward;
-            step += push * overlap;
+            // only movement toward him is removed so walking away or past him still works
+            Vector3 away = fromGuard.normalized;
+            float inward = -Vector3.Dot(step, away);
+            if (inward > 0f) step += away * inward;
         }
         return step;
     }

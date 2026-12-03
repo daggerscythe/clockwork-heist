@@ -14,6 +14,9 @@ public class PlayerInventory : MonoBehaviour, ICheckpointState
     public void AddCoins(int amount)
     {
         Coins += amount;
+
+        // a cleared floor hands over what the player had
+        if (RunState.HasCarry) { coins = RunState.Coins; counts = (int[])RunState.Gadgets.Clone(); }
     }
 
     // adds gadgets from a pickup
@@ -56,4 +59,7 @@ public class PlayerInventory : MonoBehaviour, ICheckpointState
         Coins = savedCoins;
         savedGadgets.CopyTo(gadgets, 0);
     }
+
+    // hands the coins and gadgets to the next floor
+    public void CarryToNextFloor() => RunState.Keep(coins, counts);
 }

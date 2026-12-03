@@ -8,6 +8,8 @@ public class CameraPan : MonoBehaviour
     [SerializeField] private float moveTime = 2.5f; // real s to fly from the player to the last point
     [SerializeField] private float holdTime = 1f; // real s on the target before snapping back
 
+    private const float MaxStep = 0.05f; // real s one frame can move the pan so a loading hitch slows it instead of skipping it
+
     private Transform view; // the player camera
     private Camera viewCamera;
     private Vector3[] path; // the player eye then every child point in order
@@ -60,7 +62,7 @@ public class CameraPan : MonoBehaviour
     private void LateUpdate()
     {
         if (clock < 0f) return;
-        clock += Time.unscaledDeltaTime;
+        clock += Mathf.Min(Time.unscaledDeltaTime, MaxStep);
 
         // ease in and out along the path while turning toward the target
         float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(clock / moveTime));

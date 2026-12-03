@@ -8,6 +8,10 @@ public class EnemyAI : MonoBehaviour
 {
     private enum State { Patrol, Suspicious, Alerted, Confused, RaisingAlarm }
     private const float LostSightGrace = 1f; // s a chasing guard must go without seeing the player before searching
+    private const float BumpDistance = 0.8f; // m between the guard's feet and the player's where a walking guard touches them
+    private const float BumpHeight = 1.5f; // m of height difference past which the player is on another floor
+    private const float ReachGrace = 0.3f; // m past the attack range the baton still lands when it comes down
+    private const float SwingArc = 60f; // degrees each side of straight ahead the baton covers
 
     [SerializeField] private GameSettings settings;
     [SerializeField] private Transform[] patrolPoints; // leave empty for a guard that stands still
@@ -36,6 +40,10 @@ public class EnemyAI : MonoBehaviour
     private Vector3 postPosition; // where the guard was placed
     private Quaternion postRotation; // which way the guard was placed facing
     private float lastSawPlayer; // game time a chasing guard last saw the player
+    private bool swinging; // true from the start of a swing until the baton comes down
+    private float swingHitTime; // game time the baton comes down
+    private bool bumped; // true while the guard is walking into the player
+    private bool atDecoy; // true while the guard stands at a decoy swinging at it
 
     // true while the guard is chasing or fighting the player
     public bool IsAlerted => state == State.Alerted;
@@ -82,6 +90,10 @@ public class EnemyAI : MonoBehaviour
     // react to what the guard noticed then run the current state
     private void Update()
     {
+        // a guard who walks into the player stops and knows they are there except a whistleblower already running
+        bumped = WalksIntoPlayer();
+        if (bumped && state != State.RaisingAlarm) senses.NoticePlayer();
+
         // a whistleblower heading for an alarm ignores everything else
         if (state != State.RaisingAlarm) CheckSenses();
 
@@ -102,6 +114,7 @@ public class EnemyAI : MonoBehaviour
         if (state == State.Patrol) Sfx.Voice(Sfx.Pick(Sfx.Bank.guardHuh), transform.position);
         state = State.Suspicious;
         decoy = null;
+        atDecoy = false;
         searchDuration = settings.confusionTime;
         MoveTo(point, settings.enemyWalkSpeed);
     }
@@ -109,9 +122,13 @@ public class EnemyAI : MonoBehaviour
     // a decoy pulls a guard that is awake and not busy over at a run to hit it
     public void AttackDecoy(Decoy target)
     {
-        if (IgnoresDistractions()) return;
+        // the decoy calls every second so a guard already after it keeps going
+        if (IgnoresDistractions() || (state == State.Suspicious && decoy == target)) return;
         state = State.Suspicious;
         decoy = target;
+        atDecoy = false;
+        swinging = false;
+        nextAttackTime = 0f;
         searchDuration = settings.decoyConfusionTime;
         MoveTo(target.transform.position, settings.enemyRunSpeed);
     }
@@ -208,33 +225,72 @@ public class EnemyAI : MonoBehaviour
         MoveTo(patrolPoints[pointIndex].position, settings.enemyWalkSpeed);
     }
 
-    // hit a decoy once in reach or look around once the spot is reached
+    // swing at a decoy until it is gone or look around once the spot is reached
     private void Suspicious()
     {
-        // a decoy another guard already hit is no longer a target
-        if (decoy != null && decoy.IsGone) decoy = null;
-
-        // the decoy vanishes on the hit and a decoy someone else hit already counts as null
-        if (decoy != null && Vector3.Distance(transform.position, decoy.transform.position) <= settings.enemyAttackRange)
+        // a swing under way lands when the baton comes down even if the decoy went in the meantime
+        if (swinging)
         {
-            decoy.Dissipate();
+            if (Time.time < swingHitTime) return;
+            swinging = false;
+            if (decoy != null) decoy.Hit();
+        }
+
+        // a guard standing at a decoy that is gone looks around right there
+        if (atDecoy && (decoy == null || decoy.IsGone))
+        {
             decoy = null;
-            LastSwingTime = Time.time;
-            Sfx.At(Sfx.Bank.batonSwing, transform.position);
+            atDecoy = false;
             StartSearch(searchDuration);
             return;
+        }
+
+        // a decoy someone else finished is no longer a target but the guard still goes to look
+        if (decoy != null && decoy.IsGone) decoy = null;
+
+        // in reach the guard stops and keeps swinging until the decoy is gone
+        if (decoy != null && Vector3.Distance(transform.position, decoy.transform.position) <= settings.enemyAttackRange)
+        {
+            atDecoy = true;
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+            FaceTowards(decoy.transform.position);
+            if (Time.time >= nextAttackTime) StartSwing();
+            return;
+        }
+
+        // a decoy out of reach is followed even if it rides away on a carrier
+        if (decoy != null)
+        {
+            atDecoy = false;
+            agent.isStopped = false;
+            agent.SetDestination(decoy.transform.position);
         }
 
         if (Arrived()) StartSearch(searchDuration);
     }
 
+    // a camera that saw a body sends the guard running over on alert without a shout
+    public void CameraSawBody(Vector3 point)
+    {
+        if (IgnoresDistractions()) return;
+        GoToBody(point);
+    }
+
     // a body puts the guard on alert so it shouts runs over and searches around it
     private void ReactToBody(Vector3 point)
     {
-        onAlert = true;
         Shout(point);
+        GoToBody(point);
+    }
+
+    // on alert the guard runs to a body and searches around it
+    private void GoToBody(Vector3 point)
+    {
+        onAlert = true;
         state = State.Suspicious;
         decoy = null;
+        atDecoy = false;
         searchDuration = settings.bodySearchTime;
         MoveTo(point, settings.enemyRunSpeed);
     }
@@ -245,6 +301,7 @@ public class EnemyAI : MonoBehaviour
         state = State.Alerted;
         onAlert = true;
         hasSpottedPlayer = true;
+        swinging = false;
         agent.isStopped = false;
         agent.speed = settings.enemyRunSpeed;
         nextAttackTime = Time.time + settings.enemyAttackInterval;
@@ -269,7 +326,10 @@ public class EnemyAI : MonoBehaviour
     {
         Vector3 target = senses.LastSeenPosition;
 
-        if (!senses.SeesPlayer)
+        // a swing already under way lands or misses whatever the guard sees now
+        if (swinging && Time.time >= swingHitTime) LandSwing();
+
+        if (!senses.SeesPlayer && !bumped)
         {
             // the path already leads to the last seen spot so just keep going and search there
             agent.isStopped = false;
@@ -292,13 +352,40 @@ public class EnemyAI : MonoBehaviour
         agent.velocity = Vector3.zero; // stop dead so the guard never slides into the player
 
         FaceTowards(target);
-        if (Time.time >= nextAttackTime)
-        {
-            playerHealth.TakeDamage(settings.enemyHitDamage);
-            nextAttackTime = Time.time + settings.enemyAttackInterval;
-            LastSwingTime = Time.time;
-            Sfx.At(Sfx.Bank.batonSwing, transform.position);
-        }
+        if (!swinging && Time.time >= nextAttackTime) StartSwing();
+    }
+
+    // raises the baton and plays the whole swing so the hit only lands when it comes down
+    private void StartSwing()
+    {
+        swinging = true;
+        swingHitTime = Time.time + settings.enemySwingHitTime;
+        nextAttackTime = Time.time + settings.enemyAttackInterval;
+        LastSwingTime = Time.time;
+        Sfx.At(Sfx.Bank.batonSwing, transform.position);
+    }
+
+    // the baton comes down and only hurts the player if they are still in reach and in front of him
+    private void LandSwing()
+    {
+        swinging = false;
+        Vector3 toPlayer = playerHealth.transform.position - transform.position;
+        toPlayer.y = 0f;
+        if (toPlayer.magnitude > settings.enemyAttackRange + ReachGrace) return;
+        if (Vector3.Angle(transform.forward, toPlayer) > SwingArc) return;
+        playerHealth.TakeDamage(settings.enemyHitDamage);
+    }
+
+    // true when the guard is walking toward the player and close enough to touch them
+    private bool WalksIntoPlayer()
+    {
+        Vector3 toPlayer = playerHealth.transform.position - transform.position;
+        if (Mathf.Abs(toPlayer.y) > BumpHeight) return false;
+        toPlayer.y = 0f;
+        if (toPlayer.magnitude > BumpDistance) return false;
+        Vector3 heading = agent.desiredVelocity;
+        heading.y = 0f;
+        return heading.sqrMagnitude > 0.01f && Vector3.Dot(heading.normalized, toPlayer.normalized) > 0.3f;
     }
 
     // stop and look around for a while
@@ -335,6 +422,10 @@ public class EnemyAI : MonoBehaviour
     {
         if (!isPulling)
         {
+            // the player standing in his way blocks him without being pushed
+            agent.isStopped = bumped;
+            if (bumped) agent.velocity = Vector3.zero;
+
             if (!Arrived()) return;
             isPulling = true;
             pullEndTime = Time.time + settings.alarmPullTime;

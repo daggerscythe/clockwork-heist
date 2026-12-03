@@ -9,6 +9,7 @@ public class EnemySenses : MonoBehaviour, ICheckpointState
 
     private const float HeadBelowTop = 0.2f; // m from the top of the player capsule to their eyes
     private const float BodyHeight = 0.4f; // m above the floor a lying body is looked at
+    private const float FeetDepth = 2f; // m below the eyes the close up view reaches which is about the floor he stands on
 
     private PlayerStealth playerStealth;
     private CharacterController playerBody;
@@ -94,7 +95,16 @@ public class EnemySenses : MonoBehaviour, ICheckpointState
     // true when a point is inside the vision cone no matter what is in the way
     public bool InCone(Vector3 point)
     {
-        return Vector3.Angle(eyes.forward, point - eyes.position) <= settings.visionConeAngle / 2f;
+        Vector3 toPoint = point - eyes.position;
+        float half = settings.visionConeAngle / 2f;
+        if (Vector3.Angle(eyes.forward, toPoint) <= half) return true;
+
+        // up close the cone reaches down to his feet so crouching right in front of him doesn't hide the player
+        if (toPoint.y >= 0f || toPoint.y < -FeetDepth) return false;
+        Vector3 flat = new Vector3(toPoint.x, 0f, toPoint.z);
+        if (flat.magnitude > settings.visionCloseRange) return false;
+        Vector3 flatForward = new Vector3(eyes.forward.x, 0f, eyes.forward.z);
+        return Vector3.Angle(flatForward, flat) <= half;
     }
 
     // true when the player is in range and their head or chest is in the cone with nothing in the way
@@ -135,9 +145,18 @@ public class EnemySenses : MonoBehaviour, ICheckpointState
     // s to fill the meter at this distance after the player stealth multiplier
     private float TimeToDetect(float distance)
     {
-        // flat inside the close distance then a straight line out to max range
-        float t = Mathf.InverseLerp(settings.closeDistance, settings.visionMaxDistance, distance);
-        float baseTime = Mathf.Lerp(settings.detectTimeClose, settings.detectTimeFar, t);
+        // almost at once right next to him then a straight line out to the close distance and another out to max range
+        float baseTime;
+        if (distance <= settings.closeDistance)
+        {
+            float near = Mathf.InverseLerp(settings.pointBlankDistance, settings.closeDistance, distance);
+            baseTime = Mathf.Lerp(settings.detectTimePointBlank, settings.detectTimeClose, near);
+        }
+        else
+        {
+            float far = Mathf.InverseLerp(settings.closeDistance, settings.visionMaxDistance, distance);
+            baseTime = Mathf.Lerp(settings.detectTimeClose, settings.detectTimeFar, far);
+        }
         return baseTime * playerStealth.DetectTimeMultiplier;
     }
 

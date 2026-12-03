@@ -18,6 +18,9 @@ public class SleepDart : MonoBehaviour
     private int hitMask; // guards and anything that stops a dart
     private bool isAiming;
 
+    // true while a dart is being aimed
+    public bool IsAiming => isAiming;
+
     // grab the inventory and build the mask
     private void Awake()
     {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// a wall camera that sweeps watches for the player calls nearby guards and can be hacked
+// a wall camera that sweeps follows the player once its meter is full stares at bodies it spots calls nearby guards and can be hacked
 public class SecurityCamera : MonoBehaviour, ICheckpointState
 {
     [SerializeField] private GameSettings settings;
@@ -12,6 +12,8 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
     [SerializeField] private float tilt = 30f; // degrees the head looks down
     [SerializeField] private float sweepAngle = 45f; // degrees to each side of where it was placed facing
     [SerializeField] private float sweepTime = 8f; // s for one sweep there and back
+    [SerializeField] private float followAngle = 80f; // degrees to each side of where it was placed facing it can turn to follow
+    [SerializeField] private float maxTilt = 55f; // degrees down it can tilt to follow
     [SerializeField] private Color calmColor = new Color(1f, 1f, 1f, 0.08f); // cone while it sees nothing
     [SerializeField] private Color spottingColor = new Color(1f, 0.85f, 0.2f, 0.2f); // cone with a full meter
     [SerializeField] private Color reportingColor = new Color(1f, 0.2f, 0.2f, 0.25f); // cone while it calls guards
@@ -19,6 +21,8 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
 
     private const float HeadBelowTop = 0.2f; // m from the top of the player capsule to their eyes
     private const int ConeSides = 24; // points around the end of the cone
+    private const float BodyHeight = 0.4f; // m above the floor a lying body is looked at
+    private const float BodyMoved = 0.5f; // m a watched body can shift before the camera lets it go
 
     // every active camera so the haze can check them
     public static readonly List<SecurityCamera> All = new List<SecurityCamera>();
@@ -32,8 +36,15 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
     private int sightMask; // things that block the view
     private int enemyMask; // only guards
     private float sweepClock; // s into the sweep
-    private float reportEndTime; // game time the camera sweeps again after calling guards
+    private float yaw; // degrees the head is turned from where it was placed facing
+    private float pitch; // degrees the head looks down
+    private float reportEndTime; // game time the camera can call guards again
     private Vector3 lastSeenPosition; // player feet the last time it saw them
+    private EnemyHealth watchedBody; // body the camera stares at until it moves or null
+    private Vector3 watchedSpot; // where that body was lying
+    private bool following; // true from a full meter until the meter drains after losing the player
+    private readonly HashSet<EnemyHealth> knownBodies = new HashSet<EnemyHealth>(); // bodies this camera already reported
+    private readonly List<EnemyHealth> savedBodies = new List<EnemyHealth>(); // bodies it knew about at the last checkpoint
     private bool savedHacked; // true if it was hacked at the last checkpoint
 
     // 0 means it has not noticed the player and 1 means it calls the guards
@@ -71,6 +82,7 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
         coneMaterial = lens.GetComponent<MeshRenderer>().material;
         coneMaterial.color = calmColor;
         feedCamera.enabled = false;
+        pitch = tilt;
         AimHead();
     }
 
@@ -86,7 +98,7 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
         All.Remove(this);
     }
 
-    // looks for the player then fills the meter or sweeps and calls guards once the meter is full
+    // sweeps while its meter fills then follows the player once it is full or stares at a body it found
     private void Update()
     {
         // while the player holds its feed the camera is theirs so it sees nothing and holds still
@@ -99,6 +111,7 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
 
         SeesPlayer = CanSeePlayer(out float distance);
 
+        // a hacked camera only sweeps and calls nobody
         if (IsHacked)
         {
             Sweep();
@@ -106,23 +119,64 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
             return;
         }
 
-        // holds still on the spot it reported for a moment
-        if (Time.time < reportEndTime) return;
+        LookForBody();
 
         if (SeesPlayer)
         {
             lastSeenPosition = playerBody.transform.position;
-            Detection += Time.deltaTime / TimeToDetect(distance);
+            Detection = Mathf.Clamp01(Detection + Time.deltaTime / TimeToDetect(distance));
         }
-        else
+        else Detection = Mathf.Clamp01(Detection - settings.meterDrainPerSecond * Time.deltaTime);
+
+        if (SeesPlayer && Detection >= 1f) FollowPlayer();
+        else if (watchedBody != null) WatchBody();
+
+        // after following it holds where it lost the player until the meter drains and otherwise it keeps sweeping even while the meter fills
+        else if (!following || Detection <= 0f)
         {
-            Detection -= settings.meterDrainPerSecond * Time.deltaTime;
+            following = false;
             Sweep();
         }
 
-        Detection = Mathf.Clamp01(Detection);
-        coneMaterial.color = Color.Lerp(calmColor, spottingColor, Detection);
-        if (Detection >= 1f) Report();
+        coneMaterial.color = Time.time < reportEndTime ? reportingColor : Color.Lerp(calmColor, spottingColor, Detection);
+    }
+
+    // turns after the player it caught and calls guards at once and again every report time while it still sees them
+    private void FollowPlayer()
+    {
+        following = true;
+        TurnTowards(lastSeenPosition + Vector3.up * (playerBody.height / 2f));
+        if (Time.time >= reportEndTime) Report(lastSeenPosition, false);
+    }
+
+    // a downed guard in view that this camera hasn't reported yet calls guards over and the camera stares at him
+    private void LookForBody()
+    {
+        foreach (EnemyHealth other in EnemyHealth.All)
+        {
+            if (!other.IsDown || other.IsHidden || knownBodies.Contains(other)) continue;
+
+            Vector3 point = other.transform.position + Vector3.up * BodyHeight;
+            if (Vector3.Distance(lens.transform.position, point) > settings.cameraRange || !IsVisible(point)) continue;
+
+            knownBodies.Add(other);
+            watchedBody = other;
+            watchedSpot = other.transform.position;
+            Report(point, true);
+            return;
+        }
+    }
+
+    // stares at the watched body until it wakes up or is picked up hidden or moved
+    private void WatchBody()
+    {
+        bool moved = Vector3.Distance(watchedBody.transform.position, watchedSpot) > BodyMoved;
+        if (!watchedBody.isActiveAndEnabled || !watchedBody.IsDown || watchedBody.IsHidden || moved)
+        {
+            watchedBody = null;
+            return;
+        }
+        TurnTowards(watchedBody.transform.position + Vector3.up * BodyHeight);
     }
 
     // a won hack blinds the camera to the player for good
@@ -131,6 +185,8 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
         IsHacked = true;
         Detection = 0f;
         reportEndTime = 0f;
+        watchedBody = null;
+        following = false;
     }
 
     // a lost hack makes the player wait before trying this camera again
@@ -143,6 +199,8 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
     public void StartFeed(RenderTexture target)
     {
         sweepClock = 0f;
+        yaw = 0f;
+        pitch = tilt;
         AimHead();
         feedCamera.targetTexture = target;
         feedCamera.enabled = true;
@@ -155,49 +213,81 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
         feedCamera.targetTexture = null;
     }
 
-    // remember if it was hacked at the checkpoint
+    // remember if it was hacked and which bodies it knew about at the checkpoint
     public void SaveState()
     {
         savedHacked = IsHacked;
+        savedBodies.Clear();
+        savedBodies.AddRange(knownBodies);
     }
 
-    // back to hacked or not as at the checkpoint with an empty meter and no wait
+    // back to hacked or not as at the checkpoint with an empty meter no wait and back on its sweep
     public void RestoreState()
     {
         IsHacked = savedHacked;
         Detection = 0f;
         reportEndTime = 0f;
         RetryTime = 0f;
+        knownBodies.Clear();
+        knownBodies.UnionWith(savedBodies);
+        watchedBody = null;
+        following = false;
+        yaw = SweepYaw();
+        pitch = tilt;
+        AimHead();
     }
 
-    // guards in range come to check where the player was seen but still have to spot them themselves
-    private void Report()
+    // guards in range come to check where the player was seen but still have to spot them themselves and a body sends them running on alert
+    private void Report(Vector3 point, bool body)
     {
         Sfx.At(Sfx.Bank.cameraSpotted, lens.transform.position);
-        Detection = 0f;
         reportEndTime = Time.time + settings.cameraReportTime;
-        coneMaterial.color = reportingColor;
 
         Collider[] hits = Physics.OverlapSphere(transform.position, settings.cameraAlertRadius, enemyMask, QueryTriggerInteraction.Ignore);
         foreach (Collider hit in hits)
         {
             EnemyAI guard = hit.GetComponentInParent<EnemyAI>();
-            if (guard != null) guard.Investigate(lastSeenPosition);
+            if (guard == null) continue;
+            if (body) guard.CameraSawBody(point);
+            else guard.Investigate(point);
         }
     }
 
-    // moves the sweep clock on and turns the head to match
+    // moves the sweep on and turns the head onto it at the turn speed so it eases back after following
     private void Sweep()
     {
         sweepClock += Time.deltaTime;
+        Turn(SweepYaw(), tilt);
+    }
+
+    // a sine wave so the sweep slows down at each end
+    private float SweepYaw()
+    {
+        return sweepAngle * Mathf.Sin(sweepClock * 2f * Mathf.PI / sweepTime);
+    }
+
+    // turns the head toward a point but never past how far it can turn or tilt
+    private void TurnTowards(Vector3 point)
+    {
+        Vector3 local = head.parent.InverseTransformDirection(point - lens.transform.position);
+        float wantedYaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -followAngle, followAngle);
+        float wantedPitch = Mathf.Clamp(-Mathf.Asin(local.normalized.y) * Mathf.Rad2Deg, 0f, maxTilt);
+        Turn(wantedYaw, wantedPitch);
+    }
+
+    // moves the head angles toward the wanted ones at the turn speed
+    private void Turn(float wantedYaw, float wantedPitch)
+    {
+        float step = settings.cameraTurnSpeed * Time.deltaTime;
+        yaw = Mathf.MoveTowards(yaw, wantedYaw, step);
+        pitch = Mathf.MoveTowards(pitch, wantedPitch, step);
         AimHead();
     }
 
-    // a sine wave turn so the head slows down at each end
+    // puts the head at its angles
     private void AimHead()
     {
-        float yaw = sweepAngle * Mathf.Sin(sweepClock * 2f * Mathf.PI / sweepTime);
-        head.localRotation = Quaternion.Euler(tilt, yaw, 0f);
+        head.localRotation = Quaternion.Euler(pitch, yaw, 0f);
     }
 
     // true when the player is in range and their head or chest is in the cone with nothing in the way

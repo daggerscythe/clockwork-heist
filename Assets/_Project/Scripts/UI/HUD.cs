@@ -27,15 +27,24 @@ public class HUD : MonoBehaviour
     [SerializeField] private float hintTime = 8f; // real s a tip stays up
     [SerializeField, TextArea] private string menuNote = "You can access all notes in the menu (Esc)."; // shown once after the first note
     [SerializeField] private NotePopup notePopup; // card that stops the game for a tutorial note
-    [SerializeField] private string cancelText = "(Left Click) Cancel Teleport"; // prompt while aiming teleport
+    [SerializeField] private string cancelFormat = "(Left Click) Cancel {0}"; // prompt while aiming anything left click cancels and the braces get its name
 
     private const string CountColor = "#F0C478"; // amber for gadget counts
     private static bool menuNoteDone; // the menu note shows once each time the game starts
     private float hintEndTime; // real time the tip clears
     private string waitingNote = ""; // note that shows once the plate is free
+    private GadgetThrower thrower; // aims the sticky teleport and decoy
+    private SleepDart dart; // aims the sleep dart
 
     // the crosshair is on by default and other scripts can hide it for menus or cutscenes
     public bool CrosshairVisible { get; set; } = true;
+
+    // the throw and dart aiming live on the player next to teleport
+    private void Awake()
+    {
+        thrower = teleport.GetComponent<GadgetThrower>();
+        dart = teleport.GetComponent<SleepDart>();
+    }
 
     // shows a tip that clears itself after the hint time and replaces any tip already up
     public void ShowHint(string text)
@@ -65,9 +74,9 @@ public class HUD : MonoBehaviour
 
         coinsText.text = inventory.Coins.ToString();
 
-        // while aiming teleport the prompt says how to cancel in place of what e does
-        bool aiming = teleport.IsAiming;
-        string prompt = aiming ? cancelText : interact.Prompt;
+        // while aiming anything the prompt says how to cancel it in place of what e does
+        bool aiming = teleport.IsAiming || thrower.IsAiming || dart.IsAiming;
+        string prompt = aiming ? string.Format(cancelFormat, AbilityWheel.NameOf(wheel.Selected)) : interact.Prompt;
         bool promptHasKey = !aiming && interact.PromptHasKey;
 
         // the prompt hides with the crosshair so menus and the hack screen stay clean
