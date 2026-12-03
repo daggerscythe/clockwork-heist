@@ -80,6 +80,16 @@ public class PlayerInteract : MonoBehaviour
             return;
         }
 
+        // standing at an exit that waits for e like the shop ladder
+        LevelExit exit = LevelExit.PlayerInside;
+        if (exit != null)
+        {
+            holdTime = 0f;
+            ShowPrompt(exit.Prompt, true);
+            if (pressed) exit.Leave();
+            return;
+        }
+
         // a camera in hack range can be hacked with a kit while standing on the ground
         if (aimedCamera != null)
         {

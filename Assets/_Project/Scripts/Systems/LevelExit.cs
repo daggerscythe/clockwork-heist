@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// the way out of a floor that clears it when the player walks in
+// the way out of a floor that clears it when the player walks in or presses e inside it
 [RequireComponent(typeof(Collider))]
 public class LevelExit : MonoBehaviour
 {
@@ -15,13 +15,41 @@ public class LevelExit : MonoBehaviour
     [SerializeField] private string lockedText = "Locked"; // tip shown while the player doesn't have the key
     [SerializeField] private AudioClip clearedSound; // one shot when the floor clears like the lift gate or empty for none
     [SerializeField] private AudioSource rideSound; // plays while the next floor loads like the lift moving or empty for none
+    [SerializeField] private bool needsE; // tick so the player presses e inside the box instead of leaving by walking in
+    [SerializeField] private string prompt = "Climb up to the next floor"; // e prompt while the player stands in the box
 
     private float loadTime = -1f; // real time the next scene loads or below 0 until the player arrives
 
-    // the player walking in takes the controls away and starts the wait
+    // the exit that needs e the player is standing in or null
+    public static LevelExit PlayerInside { get; private set; }
+
+    // e prompt while the player stands in the box
+    public string Prompt => prompt;
+
+    // the player walking in leaves at once or waits for e
     private void OnTriggerEnter(Collider other)
     {
-        if (loadTime >= 0f || !other.CompareTag("Player") || GameManager.Instance.IsOver) return;
+        if (!other.CompareTag("Player")) return;
+        if (needsE) PlayerInside = this;
+        else Leave();
+    }
+
+    // stepping out of the box takes the e prompt away
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Player") && PlayerInside == this) PlayerInside = null;
+    }
+
+    // a scene change never leaves an old exit behind
+    private void OnDestroy()
+    {
+        if (PlayerInside == this) PlayerInside = null;
+    }
+
+    // takes the controls away and starts the wait unless the key is missing
+    public void Leave()
+    {
+        if (loadTime >= 0f || GameManager.Instance.IsOver) return;
         HUD hud = FindAnyObjectByType<HUD>();
 
         // without the key the exit only says why it won't open
