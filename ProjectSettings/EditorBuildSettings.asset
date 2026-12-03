@@ -21,6 +21,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Level1.unity
     guid: b3ff32309380dfa4c8a4701c57dfcefb
   - enabled: 1
+    path: Assets/_Project/Scenes/Shop.unity
+    guid: b25acfe314ef5274c9b875b7b40e4c47
+  - enabled: 1
     path: Assets/_Project/Scenes/Level2.unity
     guid: 580db5db34502004981c5d067068ef43
   m_configObjects:

@@ -13746,6 +13746,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 693565643}
     - target: {fileID: 5500814380236645158, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
+      propertyPath: endsRun
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5500814380236645158, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
       propertyPath: rideSound
       value: 
       objectReference: {fileID: 358881691}

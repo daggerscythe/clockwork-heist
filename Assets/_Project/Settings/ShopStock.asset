@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fa84e65a1ae2c64c9128a97d3bd0393, type: 3}
+  m_Name: ShopStock
+  m_EditorClassIdentifier: Assembly-CSharp::ShopStock
+  items:
+  - title: Sticky Teleport
+    description: Throw it and arrive wherever it comes to rest.
+    isUpgrade: 0
+    gadget: 1
+    upgrade: 0
+    prices: 28000000
+  - title: Decoy
+    description: A ghost copy of you that calls guards over.
+    isUpgrade: 0
+    gadget: 2
+    upgrade: 0
+    prices: 1e000000
+  - title: Sleep Dart
+    description: Puts any guard to sleep with one silent hit.
+    isUpgrade: 0
+    gadget: 3
+    upgrade: 0
+    prices: 14000000
+  - title: Hack Kit
+    description: Hacks one security camera for good.
+    isUpgrade: 0
+    gadget: 4
+    upgrade: 0
+    prices: 32000000
+  - title: Teleport Cooldown
+    description: Teleport recharges 0.5 s faster per tier.
+    isUpgrade: 1
+    gadget: 0
+    upgrade: 0
+    prices: 5000000078000000
+  - title: Teleport Range
+    description: Teleport reaches 3 m further.
+    isUpgrade: 1
+    gadget: 0
+    upgrade: 1
+    prices: 64000000
+  - title: Quieter Walk
+    description: Walking is heard 2 m away instead of 4 m.
+    isUpgrade: 1
+    gadget: 0
+    upgrade: 2
+    prices: 5a000000
+  - title: Hack Range
+    description: Hack cameras from 15 m away instead of 10 m.
+    isUpgrade: 1
+    gadget: 0
+    upgrade: 3
+    prices: 46000000
+  - title: Max Health
+    description: 25 more health for the rest of the run.
+    isUpgrade: 1
+    gadget: 0
+    upgrade: 4
+    prices: 64000000
