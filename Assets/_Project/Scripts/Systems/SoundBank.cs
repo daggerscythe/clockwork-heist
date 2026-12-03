@@ -43,6 +43,7 @@ public class SoundBank : ScriptableObject
     public AudioClip dartHitBody;
     public AudioClip dartHitSurface;
     public AudioClip pickupGadget;
+    public AudioClip tonicDrink;
 
     public AudioClip drawBlade;
     public AudioClip drawClub;
@@ -87,6 +88,8 @@ public class SoundBank : ScriptableObject
     public AudioClip uiClick;
     public AudioClip uiCheckpoint;
     public AudioClip noteScribble;
+    public AudioClip shopBuy;
+    public AudioClip shopDenied;
 
     // the footstep set for a kind of floor
     public AudioClip[] StepsFor(Surface surface)

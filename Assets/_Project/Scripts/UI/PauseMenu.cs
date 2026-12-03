@@ -36,6 +36,14 @@ public class PauseMenu : MonoBehaviour
         // a note card or a camera pan is up and esc waits for it to finish
         if (NotePopup.IsOpen || CameraPan.IsPlaying) return;
 
+        // the shop list closes like a menu layer
+        if (ShopPanel.Showing != null)
+        {
+            Sfx.Ui(Sfx.Bank.uiClick);
+            ShopPanel.Showing.Close();
+            return;
+        }
+
         if (settingsPanel.activeSelf)
         {
             Sfx.Ui(Sfx.Bank.uiClick);

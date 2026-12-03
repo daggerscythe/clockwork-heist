@@ -1,21 +1,29 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
-// the title screen with play settings notes and quit
+// the title screen with new game continue settings notes and quit
 public class MainMenu : MonoBehaviour
 {
     [SerializeField] private GameObject settingsPanel; // opens on top of the main buttons
     [SerializeField] private GameObject notesPanel; // opens on top of the main buttons like the settings
-    [SerializeField] private string firstScene = "TestRoom"; // scene the play button loads
+    [SerializeField] private string firstScene = "TestRoom"; // scene the new game button loads
+    [SerializeField] private Button continueButton; // greyed out with its canvas group while there is no saved game
+    [SerializeField] private GameObject confirmPanel; // asks before a new game throws a saved game away
 
-    // free cursor and both layers hidden
+    private const float GreyedAlpha = 0.4f; // how see through the continue button is with nothing to continue
+
+    // free cursor every layer hidden and continue only lit when there is a saved game
     private void Start()
     {
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         settingsPanel.SetActive(false);
         notesPanel.SetActive(false);
+        confirmPanel.SetActive(false);
+        continueButton.interactable = SaveFile.Exists;
+        continueButton.GetComponent<CanvasGroup>().alpha = SaveFile.Exists ? 1f : GreyedAlpha;
     }
 
     // esc closes whichever layer is open
@@ -24,15 +32,37 @@ public class MainMenu : MonoBehaviour
         if (!Keyboard.current.escapeKey.wasPressedThisFrame) return;
         if (settingsPanel.activeSelf) CloseSettings();
         else if (notesPanel.activeSelf) notesPanel.SetActive(false);
+        else if (confirmPanel.activeSelf) confirmPanel.SetActive(false);
     }
 
-    // the play button
+    // the new game button asks first when a saved game would be lost
     public void Play()
     {
-        // a new run starts with the tutorial on
+        if (SaveFile.Exists) confirmPanel.SetActive(true);
+        else StartNewGame();
+    }
+
+    // starts over on the first floor with nothing carried no save and the tutorial on
+    public void StartNewGame()
+    {
         GameOptions.SetTutorialOff(false);
         RunState.Clear();
+        SaveFile.Delete();
         SceneManager.LoadScene(firstScene);
+    }
+
+    // the back button on the new game question
+    public void CloseConfirm()
+    {
+        confirmPanel.SetActive(false);
+    }
+
+    // the continue button loads the floor of the last checkpoint which puts everything back the way it was
+    public void Continue()
+    {
+        if (!SaveFile.Exists) return;
+        GameOptions.SetTutorialOff(false);
+        SceneManager.LoadScene(SaveFile.StartContinue());
     }
 
     // the settings button

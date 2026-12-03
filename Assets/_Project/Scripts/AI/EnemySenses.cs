@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // lets a guard see the player and bodies and fills its detection meter
-public class EnemySenses : MonoBehaviour, ICheckpointState
+public class EnemySenses : MonoBehaviour, ICheckpointState, IContinueState
 {
     [SerializeField] private GameSettings settings;
     [SerializeField] private Transform eyes;
@@ -64,6 +64,19 @@ public class EnemySenses : MonoBehaviour, ICheckpointState
     {
         knownBodies.Clear();
         knownBodies.UnionWith(savedBodies);
+    }
+
+    // the bodies known at the checkpoint for the continue save
+    public string SaveText()
+    {
+        return SaveFile.IdsOf(savedBodies);
+    }
+
+    // reads the bodies known at the checkpoint from the continue save
+    public void LoadText(string text)
+    {
+        savedBodies.Clear();
+        savedBodies.AddRange(SaveFile.GuardsWithIds(new StateText(text).Rest()));
     }
 
     // fill the meter while the player is seen and drain it when not and look for bodies

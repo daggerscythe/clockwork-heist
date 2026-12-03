@@ -67,6 +67,7 @@ MonoBehaviour:
   dartHitBody: {fileID: 8300000, guid: 67649f120e5a8324db854599b7a182d5, type: 3}
   dartHitSurface: {fileID: 8300000, guid: a2e166723975cc24c8b6fd1a010e9185, type: 3}
   pickupGadget: {fileID: 8300000, guid: 20dfadfae2cebc841a36a1eeccbdf815, type: 3}
+  tonicDrink: {fileID: 8300000, guid: 41f7aa0cd0c07d0418f893a6314cd339, type: 3}
   drawBlade: {fileID: 8300000, guid: ff71a930a632a03419d221d139a5225a, type: 3}
   drawClub: {fileID: 8300000, guid: 9e61a43331f10124cada7fe84af6163f, type: 3}
   swingBlade:
@@ -127,3 +128,5 @@ MonoBehaviour:
   uiClick: {fileID: 8300000, guid: aee9a01bcaf89444aa622483d3eca38b, type: 3}
   uiCheckpoint: {fileID: 8300000, guid: 8e2b3b7a841bafc4d9b42825ea6f30e1, type: 3}
   noteScribble: {fileID: 8300000, guid: 3c9f642ba35e45049bd016ded0f77b9f, type: 3}
+  shopBuy: {fileID: 8300000, guid: b5595bd0cafe146429a0da7536efbe48, type: 3}
+  shopDenied: {fileID: 8300000, guid: 6df18396c47d191428ecd2fee785c84d, type: 3}

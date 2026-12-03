@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 // guard health and being knocked out killed carried hidden and woken up
 [RequireComponent(typeof(EnemyAI))]
-public class EnemyHealth : MonoBehaviour, ICheckpointState
+public class EnemyHealth : MonoBehaviour, ICheckpointState, IContinueState
 {
     private enum Condition { Alive, KnockedOut, Dead }
 
@@ -190,6 +190,23 @@ public class EnemyHealth : MonoBehaviour, ICheckpointState
         IsHidden = savedHidden;
         model.gameObject.SetActive(!savedHidden);
         thudTime = -1f;
+    }
+
+    // how the guard was at the checkpoint for the continue save
+    public string SaveText()
+    {
+        return StateText.Join((int)savedCondition, savedPosition, savedRotation, savedHidden, savedWakeLeft);
+    }
+
+    // reads how the guard was at the checkpoint from the continue save
+    public void LoadText(string text)
+    {
+        StateText values = new StateText(text);
+        savedCondition = (Condition)values.Int();
+        savedPosition = values.Vector();
+        savedRotation = values.Rotation();
+        savedHidden = values.Bool();
+        savedWakeLeft = values.Float();
     }
 
     // turns the guard into a body lying on the floor while the guard animator plays the fall

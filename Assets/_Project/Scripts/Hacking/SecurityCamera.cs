@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // a wall camera that sweeps follows the player once its meter is full stares at bodies it spots calls nearby guards and can be hacked
-public class SecurityCamera : MonoBehaviour, ICheckpointState
+public class SecurityCamera : MonoBehaviour, ICheckpointState, IContinueState
 {
     [SerializeField] private GameSettings settings;
     [SerializeField] private Transform head; // part that turns side to side
@@ -235,6 +235,21 @@ public class SecurityCamera : MonoBehaviour, ICheckpointState
         yaw = SweepYaw();
         pitch = tilt;
         AimHead();
+    }
+
+    // if it was hacked and the bodies it knew at the checkpoint for the continue save
+    public string SaveText()
+    {
+        return StateText.Join(savedHacked, SaveFile.IdsOf(savedBodies));
+    }
+
+    // reads both from the continue save
+    public void LoadText(string text)
+    {
+        StateText values = new StateText(text);
+        savedHacked = values.Bool();
+        savedBodies.Clear();
+        savedBodies.AddRange(SaveFile.GuardsWithIds(values.Rest()));
     }
 
     // guards in range come to check where the player was seen but still have to spot them themselves and a body sends them running on alert

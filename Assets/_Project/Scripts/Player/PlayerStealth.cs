@@ -39,7 +39,9 @@ public class PlayerStealth : MonoBehaviour
         if (!player.IsMoving) return 0f;
         if (player.IsCrouching) return settings.noiseCrouch;
         if (player.IsSprinting) return settings.noiseSprint;
-        return settings.noiseWalk;
+
+        // the quieter walk upgrade makes walking heard from less far away
+        return RunState.UpgradeLevel(Upgrade.QuieterWalk) > 0 ? settings.quietWalkNoise : settings.noiseWalk;
     }
 
     // shadow and crouching make the player slower to spot and sprinting makes them faster

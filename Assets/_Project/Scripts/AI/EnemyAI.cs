@@ -81,10 +81,10 @@ public class EnemyAI : MonoBehaviour
         nextIdleSound = Time.time + Random.Range(Sfx.Bank.guardIdleGapMin, Sfx.Bank.guardIdleGapMax);
     }
 
-    // every guard starts on its routine
+    // starts the route unless a guard who lay down on a continued floor already woke up into his search
     private void Start()
     {
-        StartPatrol();
+        if (state == State.Patrol) StartPatrol();
     }
 
     // react to what the guard noticed then run the current state

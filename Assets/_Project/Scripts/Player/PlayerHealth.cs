@@ -8,8 +8,14 @@ public class PlayerHealth : MonoBehaviour
     // current health points
     public float Health { get; private set; }
 
+    // most health the player can have with the max health upgrade
+    public float MaxHealth => settings.playerMaxHealth + RunState.UpgradeLevel(Upgrade.MaxHealth) * settings.maxHealthUpgrade;
+
+    // true while health is at its most so a tonic stays where it is
+    public bool IsFull => Health >= MaxHealth;
+
     // health from 0 to 1 for the health bar
-    public float HealthFraction => Health / settings.playerMaxHealth;
+    public float HealthFraction => Health / MaxHealth;
 
     // real time of the last hit for the red flash
     public float LastHitTime { get; private set; } = float.NegativeInfinity;
@@ -31,9 +37,15 @@ public class PlayerHealth : MonoBehaviour
         if (Health <= 0f) GameManager.Instance.GameOver("You died");
     }
 
+    // a tonic gives health back but never past the most
+    public void Heal(float amount)
+    {
+        Health = Mathf.Min(MaxHealth, Health + amount);
+    }
+
     // back to full health after a respawn
     public void Restore()
     {
-        Health = settings.playerMaxHealth;
+        Health = MaxHealth;
     }
 }

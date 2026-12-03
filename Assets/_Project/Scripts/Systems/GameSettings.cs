@@ -116,4 +116,11 @@ public class GameSettings : ScriptableObject
     [Header("World bounds")]
     public Vector3 worldMin = new Vector3(-200f, -50f, -200f); // m lowest x y and z the player can be at before they count as out of the world
     public Vector3 worldMax = new Vector3(200f, 200f, 200f); // m highest x y and z
+
+    [Header("Black market upgrades")]
+    public float cooldownUpgrade = 0.5f; // s taken off the teleport cooldown per tier
+    public float rangeUpgrade = 3f; // m added to how far teleport reaches
+    public float quietWalkNoise = 2f; // m walking noise radius with quieter walk
+    public float hackRangeUpgrade = 5f; // m added to the hack range
+    public float maxHealthUpgrade = 25f; // health points added to the most health
 }

@@ -28,7 +28,13 @@ public class TeleportAbility : MonoBehaviour
     public bool IsAiming { get; private set; }
 
     // share of the cooldown still left from 1 right after a teleport to 0 when it is ready
-    public float CooldownLeft => Mathf.Clamp01((readyTime - Time.time) / settings.teleportCooldown);
+    public float CooldownLeft => Mathf.Clamp01((readyTime - Time.time) / Cooldown);
+
+    // s between teleports after the cooldown upgrade
+    private float Cooldown => settings.teleportCooldown - RunState.UpgradeLevel(Upgrade.TeleportCooldown) * settings.cooldownUpgrade;
+
+    // m teleport reaches after the range upgrade
+    private float MaxDistance => settings.teleportMaxDistance + RunState.UpgradeLevel(Upgrade.TeleportRange) * settings.rangeUpgrade;
 
     // grab components and build the layer masks
     private void Awake()
@@ -98,7 +104,7 @@ public class TeleportAbility : MonoBehaviour
         Vector3 origin = cameraTransform.position;
         Vector3 direction = cameraTransform.forward;
         bool ready = Time.time >= readyTime;
-        bool hitSomething = Physics.Raycast(origin, direction, out RaycastHit hit, settings.teleportMaxDistance, solidMask, QueryTriggerInteraction.Ignore);
+        bool hitSomething = Physics.Raycast(origin, direction, out RaycastHit hit, MaxDistance, solidMask, QueryTriggerInteraction.Ignore);
         isLegal = false;
         landsOnFloor = true;
 
@@ -113,7 +119,7 @@ public class TeleportAbility : MonoBehaviour
         }
 
         // aimed at a ceiling or into the air so the player lands on the floor under the farthest point of the aim with a dark floor below
-        float reach = hitSomething ? hit.distance : settings.teleportMaxDistance;
+        float reach = hitSomething ? hit.distance : MaxDistance;
         for (float distance = reach - controller.radius; distance > MinAirDistance; distance -= ShadowStep)
         {
             if (!DropToFloor(origin + direction * distance, out Vector3 landing) || !InShadow(landing)) continue;
@@ -131,7 +137,7 @@ public class TeleportAbility : MonoBehaviour
     private bool DropToFloor(Vector3 point, out Vector3 center)
     {
         center = point;
-        if (!Physics.Raycast(point, Vector3.down, out RaycastHit floor, settings.teleportMaxDistance, solidMask, QueryTriggerInteraction.Ignore)) return false;
+        if (!Physics.Raycast(point, Vector3.down, out RaycastHit floor, MaxDistance, solidMask, QueryTriggerInteraction.Ignore)) return false;
         if (floor.normal.y <= FloorFacing) return false;
         return TeleportSpot.Find(floor, controller.radius, controller.height, solidMask, out center);
     }
@@ -164,7 +170,7 @@ public class TeleportAbility : MonoBehaviour
     {
         player.TeleportTo(targetCenter - Vector3.up * (controller.height / 2f));
         Sfx.Flat(Sfx.Bank.teleportWhoosh);
-        readyTime = Time.time + settings.teleportCooldown;
+        readyTime = Time.time + Cooldown;
 
         // arriving on a wall or in the air grabs a ledge in front like the player reached for it
         if (!landsOnFloor) player.TryVault();

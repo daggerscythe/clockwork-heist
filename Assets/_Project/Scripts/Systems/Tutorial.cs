@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // the steps of a floor's tutorial in order which the arrow leads the player through
-public class Tutorial : MonoBehaviour, ICheckpointState
+public class Tutorial : MonoBehaviour, ICheckpointState, IContinueState
 {
     private TutorialStep[] steps; // the children in hierarchy order
     private Transform player;
@@ -42,5 +42,17 @@ public class Tutorial : MonoBehaviour, ICheckpointState
     public void RestoreState()
     {
         current = savedCurrent;
+    }
+
+    // the step at the checkpoint for the continue save
+    public string SaveText()
+    {
+        return StateText.Join(savedCurrent);
+    }
+
+    // reads the step at the checkpoint from the continue save
+    public void LoadText(string text)
+    {
+        savedCurrent = new StateText(text).Int();
     }
 }

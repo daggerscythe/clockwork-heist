@@ -2,7 +2,7 @@ using UnityEngine;
 
 // a trigger that shows a tip on the hud the first time the player walks in and keeps it as a note
 [RequireComponent(typeof(Collider))]
-public class HintTrigger : MonoBehaviour
+public class HintTrigger : MonoBehaviour, IContinueState
 {
     [SerializeField, TextArea] private string hint; // what the tip says
     [SerializeField] private HintTrigger[] twins; // other triggers with the same tip that count as shown too
@@ -20,5 +20,17 @@ public class HintTrigger : MonoBehaviour
         if (pan != null) pan.Play(hint, !objective);
         else if (objective && GameOptions.TutorialOff) FindAnyObjectByType<HUD>().ShowHint(hint);
         else FindAnyObjectByType<HUD>().ShowNote(hint);
+    }
+
+    // if the tip already showed by the checkpoint for the continue save
+    public string SaveText()
+    {
+        return StateText.Join(shown);
+    }
+
+    // a tip shown before the checkpoint stays shown in a continued game
+    public void LoadText(string text)
+    {
+        shown = new StateText(text).Bool();
     }
 }

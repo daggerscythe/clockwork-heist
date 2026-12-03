@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // a cart that rolls back and forth along its points and at each end stops tips its bin and lets out whatever rode in it
-public class Carrier : MonoBehaviour, ICheckpointState
+public class Carrier : MonoBehaviour, ICheckpointState, IContinueState
 {
     [SerializeField] private Transform[] points; // path from the first stop to the last in order
     [SerializeField] private Transform[] dropPoints; // floor spots where riders land at the first stop and at the last stop
@@ -138,5 +138,21 @@ public class Carrier : MonoBehaviour, ICheckpointState
         SetTip(waitLeft > 0f ? Mathf.Clamp01(Mathf.Min(waitTime - waitLeft, waitLeft) / tipTime) : 0f);
         if (waitLeft > 0f) rollSound.Stop();
         else rollSound.Play();
+    }
+
+    // where the cart was at the checkpoint for the continue save
+    public string SaveText()
+    {
+        return StateText.Join(savedDistance, savedDirection, savedWaitLeft, savedDropped);
+    }
+
+    // reads where the cart was at the checkpoint from the continue save
+    public void LoadText(string text)
+    {
+        StateText values = new StateText(text);
+        savedDistance = values.Float();
+        savedDirection = values.Float();
+        savedWaitLeft = values.Float();
+        savedDropped = values.Bool();
     }
 }

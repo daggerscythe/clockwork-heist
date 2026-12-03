@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // holds what the player has collected
-public class PlayerInventory : MonoBehaviour, ICheckpointState
+public class PlayerInventory : MonoBehaviour, ICheckpointState, IContinueState
 {
     private readonly int[] gadgets = new int[5]; // one count per ability and the teleport one is never used
     private readonly int[] savedGadgets = new int[5]; // counts at the last checkpoint
@@ -10,13 +10,26 @@ public class PlayerInventory : MonoBehaviour, ICheckpointState
     // coins to spend in the shop
     public int Coins { get; private set; }
 
+    // a cleared floor hands over what the player had
+    private void Awake()
+    {
+        if (!RunState.HasCarry) return;
+        Coins = RunState.Coins;
+        RunState.Gadgets.CopyTo(gadgets, 0);
+    }
+
     // adds coins from loot
     public void AddCoins(int amount)
     {
         Coins += amount;
+    }
 
-        // a cleared floor hands over what the player had
-        if (RunState.HasCarry) { coins = RunState.Coins; counts = (int[])RunState.Gadgets.Clone(); }
+    // pays for something in the shop and returns false when the coins aren't enough
+    public bool Spend(int amount)
+    {
+        if (Coins < amount) return false;
+        Coins -= amount;
+        return true;
     }
 
     // adds gadgets from a pickup
@@ -60,6 +73,20 @@ public class PlayerInventory : MonoBehaviour, ICheckpointState
         savedGadgets.CopyTo(gadgets, 0);
     }
 
+    // the coins and gadgets at the checkpoint for the continue save
+    public string SaveText()
+    {
+        return StateText.Join(savedCoins, savedGadgets);
+    }
+
+    // reads the coins and gadgets at the checkpoint from the continue save
+    public void LoadText(string text)
+    {
+        StateText values = new StateText(text);
+        savedCoins = values.Int();
+        for (int i = 0; i < savedGadgets.Length; i++) savedGadgets[i] = values.Int();
+    }
+
     // hands the coins and gadgets to the next floor
-    public void CarryToNextFloor() => RunState.Keep(coins, counts);
+    public void CarryToNextFloor() => RunState.Keep(Coins, gadgets);
 }

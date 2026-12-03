@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// e picks up drops and hides bodies takes coins hacks cameras and held behind a guard pickpockets
+// e picks up drops and hides bodies takes coins drinks tonics opens the shop hacks cameras and held behind a guard pickpockets
 [RequireComponent(typeof(PlayerController))]
 [RequireComponent(typeof(PlayerInventory))]
 public class PlayerInteract : MonoBehaviour
@@ -18,6 +18,7 @@ public class PlayerInteract : MonoBehaviour
 
     private PlayerController player;
     private PlayerInventory inventory;
+    private PlayerHealth health;
     private PlayerControls controls;
     private int lookMask; // things the player can look at or that block the view
     private EnemyHealth carried; // body on the shoulder or null
@@ -41,6 +42,7 @@ public class PlayerInteract : MonoBehaviour
     {
         player = GetComponent<PlayerController>();
         inventory = GetComponent<PlayerInventory>();
+        health = GetComponent<PlayerHealth>();
         lookMask = ~LayerMask.GetMask("Player", "ShadowVolume", "Ignore Raycast");
         ShowCarried(null);
     }
@@ -98,6 +100,16 @@ public class PlayerInteract : MonoBehaviour
             return;
         }
 
+        // a health tonic is drunk on the spot and waits while health is full
+        HealthPickup tonic = target != null ? target.GetComponent<HealthPickup>() : null;
+        if (tonic != null)
+        {
+            holdTime = 0f;
+            ShowPrompt(health.IsFull ? "Health full" : "Drink Health Tonic", !health.IsFull);
+            if (pressed && !health.IsFull) tonic.Drink(health);
+            return;
+        }
+
         // the floor objective like the vault keycard
         ObjectivePickup objective = target != null ? target.GetComponent<ObjectivePickup>() : null;
         if (objective != null)
@@ -105,6 +117,16 @@ public class PlayerInteract : MonoBehaviour
             holdTime = 0f;
             ShowPrompt("Take the " + objective.DisplayName, true);
             if (pressed) objective.Take();
+            return;
+        }
+
+        // the black market counter opens the shop
+        ShopCounter counter = target != null ? target.GetComponentInParent<ShopCounter>() : null;
+        if (counter != null)
+        {
+            holdTime = 0f;
+            ShowPrompt(counter.Prompt, true);
+            if (pressed) counter.Open();
             return;
         }
 
@@ -172,10 +194,13 @@ public class PlayerInteract : MonoBehaviour
         Sfx.Flat(Sfx.Bank.lootCoins);
     }
 
+    // m a camera can be hacked from after the hack range upgrade
+    private float HackRange => settings.hackRange + RunState.UpgradeLevel(Upgrade.HackRange) * settings.hackRangeUpgrade;
+
     // the first thing in front of the player as far as the hack range reaches
     private bool LookAt(out RaycastHit hit)
     {
-        float reach = Mathf.Max(settings.interactRange, settings.hackRange);
+        float reach = Mathf.Max(settings.interactRange, HackRange);
         return Physics.Raycast(cameraTransform.position, cameraTransform.forward, out hit, reach, lookMask, QueryTriggerInteraction.Ignore);
     }
 

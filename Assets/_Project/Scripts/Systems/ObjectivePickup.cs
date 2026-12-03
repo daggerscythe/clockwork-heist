@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // the thing a floor is about like the vault keycard that e takes
-public class ObjectivePickup : MonoBehaviour, ICheckpointState
+public class ObjectivePickup : MonoBehaviour, ICheckpointState, IContinueState
 {
     [SerializeField] private string displayName = "vault keycard"; // name in the prompt
     [SerializeField, TextArea] private string takenHint; // tip shown once it is taken
@@ -37,5 +37,17 @@ public class ObjectivePickup : MonoBehaviour, ICheckpointState
     {
         IsTaken = wasTaken;
         gameObject.SetActive(!IsTaken);
+    }
+
+    // if it was taken at the checkpoint for the continue save
+    public string SaveText()
+    {
+        return StateText.Join(wasTaken);
+    }
+
+    // reads from the continue save if it was taken at the checkpoint
+    public void LoadText(string text)
+    {
+        wasTaken = new StateText(text).Bool();
     }
 }

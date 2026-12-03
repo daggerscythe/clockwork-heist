@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // a hinged door that e swings open and shut and that can be locked for good or until the player has an objective or from one side
-public class Door : MonoBehaviour, ICheckpointState
+public class Door : MonoBehaviour, ICheckpointState, IContinueState
 {
     [SerializeField] private Transform[] leaves; // parts that turn on their hinge and every second one turns the other way
     [SerializeField] private float openAngle = 95f; // degrees the leaves turn and negative swings them the other way
@@ -90,5 +90,19 @@ public class Door : MonoBehaviour, ICheckpointState
         IsOpen = wasOpen;
         openAmount = IsOpen ? 1f : 0f;
         Turn(openAmount);
+    }
+
+    // if it was open at the checkpoint and if the locked pan played for the continue save
+    public string SaveText()
+    {
+        return StateText.Join(wasOpen, lockedPanPlayed);
+    }
+
+    // reads both from the continue save
+    public void LoadText(string text)
+    {
+        StateText values = new StateText(text);
+        wasOpen = values.Bool();
+        lockedPanPlayed = values.Bool();
     }
 }

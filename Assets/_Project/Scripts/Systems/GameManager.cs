@@ -38,9 +38,14 @@ public class GameManager : MonoBehaviour
         checkpointNotice.SetActive(false);
     }
 
-    // the level start is the first checkpoint
+    // the level start is the first checkpoint and a continued game first puts the level back the way it was at the saved one
     private void Start()
     {
+        if (SaveFile.LoadInto(out Vector3 position, out Quaternion rotation))
+        {
+            player.TeleportTo(position);
+            player.transform.rotation = rotation;
+        }
         SaveCheckpoint(player.transform.position, player.transform.rotation);
     }
 
@@ -61,6 +66,12 @@ public class GameManager : MonoBehaviour
         Sfx.Ui(Sfx.Bank.uiCheckpoint);
         checkpointNotice.SetActive(true);
         noticeEndTime = Time.unscaledTime + NoticeTime;
+    }
+
+    // saves again at the same checkpoint so what the player just bought is kept
+    public void SaveAgain()
+    {
+        SaveCheckpoint(checkpointPosition, checkpointRotation);
     }
 
     // freezes the game shows why it ended plays the given sound or the game over sting and respawns after a short wait
@@ -122,6 +133,9 @@ public class GameManager : MonoBehaviour
                 savedObjects.Add(behaviour);
             }
         }
+
+        // the same checkpoint goes to disk so continue can come back to it
+        SaveFile.Write(position, rotation);
     }
 
     // puts the level and the player back the way they were at the checkpoint
