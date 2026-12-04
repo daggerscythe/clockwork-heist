@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// e picks up drops and hides bodies takes coins drinks tonics opens the shop hacks cameras and held behind a guard pickpockets
+// e picks up drops and hides bodies takes coins drinks tonics opens the shop and the vault hacks cameras and held behind a guard pickpockets
 [RequireComponent(typeof(PlayerController))]
 [RequireComponent(typeof(PlayerInventory))]
 public class PlayerInteract : MonoBehaviour
@@ -140,6 +140,17 @@ public class PlayerInteract : MonoBehaviour
             return;
         }
 
+        // the vault door opens with e only while its time lock is open and then stays open
+        VaultDoor vault = target != null ? target.GetComponentInParent<VaultDoor>() : null;
+        if (vault != null && !vault.IsOpen)
+        {
+            holdTime = 0f;
+            ShowPrompt(vault.Prompt, vault.IsUnlocked);
+            if (pressed && vault.IsUnlocked) vault.Open();
+            else if (pressed) vault.TryLocked();
+            return;
+        }
+
         // a door opens or closes unless it waits for an objective the player doesn't have yet
         Door door = target != null ? target.GetComponentInParent<Door>() : null;
         if (door != null)
@@ -160,6 +171,15 @@ public class PlayerInteract : MonoBehaviour
         if (guard != null && guard.IsDown)
         {
             bool hasLoot = loot != null && loot.HasCoins;
+
+            // with the hands full like with the giant roll a body can only be looted
+            if (player.IsCarrying)
+            {
+                ShowPrompt(hasLoot ? "Loot" : "", hasLoot);
+                if (pressed && hasLoot) TakeCoins(loot);
+                return;
+            }
+
             ShowPrompt(hasLoot ? "Loot   Hold to pick up" : "Hold to pick up", true);
             HoldBody(guard, loot, pressed);
             return;

@@ -51,7 +51,7 @@ public class MeleeController : MonoBehaviour
             Swing();
     }
 
-    // swings the weapon and hits the guard in front if there is one
+    // swings the weapon and hits the guard or the great bell in front if there is one
     private void Swing()
     {
         float swingTime = bladeOut ? settings.bladeSwingTime : settings.clubSwingTime;
@@ -60,6 +60,14 @@ public class MeleeController : MonoBehaviour
         readyTime = Time.time + swingTime;
 
         if (!Physics.SphereCast(cameraTransform.position, HitRadius, cameraTransform.forward, out RaycastHit hit, settings.takedownRange, hitMask, QueryTriggerInteraction.Ignore)) return;
+
+        // the great bell rings when it is hit
+        Bell bell = hit.collider.GetComponentInParent<Bell>();
+        if (bell != null)
+        {
+            bell.Strike();
+            return;
+        }
 
         EnemyHealth target = hit.collider.GetComponentInParent<EnemyHealth>();
         if (target == null) return;

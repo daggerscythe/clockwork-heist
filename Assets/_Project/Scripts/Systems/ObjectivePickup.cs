@@ -1,11 +1,14 @@
 using UnityEngine;
 
-// the thing a floor is about like the vault keycard that e takes
+// the thing a floor is about like the vault keycard that e takes and that can go on the shoulder like the giant roll
 public class ObjectivePickup : MonoBehaviour, ICheckpointState, IContinueState
 {
     [SerializeField] private string displayName = "vault keycard"; // name in the prompt
     [SerializeField, TextArea] private string takenHint; // tip shown once it is taken
     [SerializeField] private CameraPan pan; // camera move that shows where to go next or empty for none
+    [SerializeField] private GameObject carriedModel; // model on the shoulder once it is taken that slows the player like a body or empty for one that goes in a pocket
+    [SerializeField] private AudioClip pickupSound; // played instead of the usual pickup sound or empty
+    [SerializeField] private AudioClip stingSound; // played instead of the usual objective sting or empty
 
     private bool wasTaken; // true when it was already taken at the last checkpoint
 
@@ -15,13 +18,20 @@ public class ObjectivePickup : MonoBehaviour, ICheckpointState, IContinueState
     // name in the prompt
     public string DisplayName => displayName;
 
+    // a carried objective starts off the shoulder
+    private void Awake()
+    {
+        if (carriedModel != null) carriedModel.SetActive(false);
+    }
+
     // gives it to the player with the pickup sound and the objective sting
     public void Take()
     {
         IsTaken = true;
         gameObject.SetActive(false);
-        Sfx.Flat(Sfx.Bank.objectivePickup);
-        Sfx.Flat(Sfx.Bank.objectiveSting, Sfx.Bank.objectiveStingVolume);
+        ShowCarried();
+        Sfx.Flat(pickupSound != null ? pickupSound : Sfx.Bank.objectivePickup);
+        Sfx.Flat(stingSound != null ? stingSound : Sfx.Bank.objectiveSting, Sfx.Bank.objectiveStingVolume);
         if (pan != null) pan.Play(takenHint, false);
         else if (takenHint != "") FindAnyObjectByType<HUD>().ShowHint(takenHint);
     }
@@ -37,6 +47,15 @@ public class ObjectivePickup : MonoBehaviour, ICheckpointState, IContinueState
     {
         IsTaken = wasTaken;
         gameObject.SetActive(!IsTaken);
+        ShowCarried();
+    }
+
+    // puts it on the shoulder while it is taken so the player carries it like a body
+    private void ShowCarried()
+    {
+        if (carriedModel == null) return;
+        carriedModel.SetActive(IsTaken);
+        if (IsTaken) FindAnyObjectByType<PlayerController>().IsCarrying = true;
     }
 
     // if it was taken at the checkpoint for the continue save

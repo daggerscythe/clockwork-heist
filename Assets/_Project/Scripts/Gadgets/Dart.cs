@@ -58,7 +58,7 @@ public class Dart : MonoBehaviour
         return launchVelocity + Vector3.down * (settings.dartGravity * time);
     }
 
-    // knocks out a standing guard or sticks in whatever it hit with a small noise
+    // knocks out a standing guard or rings the great bell or sticks in whatever it hit with a small noise
     private void Land(RaycastHit hit)
     {
         landed = true;
@@ -70,6 +70,15 @@ public class Dart : MonoBehaviour
         {
             Sfx.At(Sfx.Bank.dartHitBody, hit.point);
             target.KnockOut();
+            Destroy(gameObject);
+            return;
+        }
+
+        // the great bell rings out and the dart drops away
+        Bell bell = hit.collider.GetComponentInParent<Bell>();
+        if (bell != null)
+        {
+            bell.Strike();
             Destroy(gameObject);
             return;
         }

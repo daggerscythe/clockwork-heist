@@ -55,6 +55,11 @@ public abstract class ThrownGadget : MonoBehaviour
         {
             isFlying = false;
             transform.position = hit.point;
+
+            // anything thrown at the great bell rings it
+            Bell bell = hit.collider.GetComponentInParent<Bell>();
+            if (bell != null) bell.Strike();
+
             Land(hit);
             return;
         }
