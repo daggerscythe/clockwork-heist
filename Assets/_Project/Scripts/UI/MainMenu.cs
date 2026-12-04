@@ -11,10 +11,11 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private string firstScene = "TestRoom"; // scene the new game button loads
     [SerializeField] private Button continueButton; // greyed out with its canvas group while there is no saved game
     [SerializeField] private GameObject confirmPanel; // asks before a new game throws a saved game away
+    [SerializeField] private string backdropScene = "MenuVault"; // scene loaded behind the buttons with the slow circle around the giant roll or empty for none
 
     private const float GreyedAlpha = 0.4f; // how see through the continue button is with nothing to continue
 
-    // free cursor every layer hidden and continue only lit when there is a saved game
+    // free cursor every layer hidden continue only lit when there is a saved game and the vault behind the buttons
     private void Start()
     {
         Cursor.lockState = CursorLockMode.None;
@@ -24,6 +25,10 @@ public class MainMenu : MonoBehaviour
         confirmPanel.SetActive(false);
         continueButton.interactable = SaveFile.Exists;
         continueButton.GetComponent<CanvasGroup>().alpha = SaveFile.Exists ? 1f : GreyedAlpha;
+
+        // the vault loads behind the buttons and its lighting takes over once it is in
+        if (backdropScene == "") return;
+        SceneManager.LoadSceneAsync(backdropScene, LoadSceneMode.Additive).completed += _ => SceneManager.SetActiveScene(SceneManager.GetSceneByName(backdropScene));
     }
 
     // esc closes whichever layer is open
