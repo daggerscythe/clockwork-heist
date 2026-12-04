@@ -4096,6 +4096,9 @@ MonoBehaviour:
   displayName: control room key
   takenHint: Control room key taken.
   pan: {fileID: 0}
+  carriedModel: {fileID: 0}
+  pickupSound: {fileID: 0}
+  stingSound: {fileID: 0}
 --- !u!4 &106154821
 Transform:
   m_ObjectHideFlags: 0
@@ -13871,7 +13874,11 @@ PrefabInstance:
       objectReference: {fileID: 693565643}
     - target: {fileID: 5500814380236645158, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
       propertyPath: endsRun
-      value: 1
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5500814380236645158, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
+      propertyPath: nextScene
+      value: Shop
       objectReference: {fileID: 0}
     - target: {fileID: 5500814380236645158, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
       propertyPath: rideSound
@@ -13885,6 +13892,10 @@ PrefabInstance:
       propertyPath: clearedSound
       value: 
       objectReference: {fileID: 8300000, guid: 779faad5479fe6143aad5148d55944f4, type: 3}
+    - target: {fileID: 5500814380236645158, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
+      propertyPath: floorAfterShop
+      value: Level3
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
