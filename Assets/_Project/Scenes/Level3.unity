@@ -2286,7 +2286,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1860883890815227672, guid: 10e2394b40668844583af99024bb3a80, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 16.071
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 1860883890815227672, guid: 10e2394b40668844583af99024bb3a80, type: 3}
       propertyPath: m_LocalRotation.w
@@ -14548,15 +14548,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: bbf229e109ce4124c8f07fd0c21c184f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.45
+      value: 0.96
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: bbf229e109ce4124c8f07fd0c21c184f, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.35
+      value: -0.32
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: bbf229e109ce4124c8f07fd0c21c184f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.9
+      value: 0.91
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: bbf229e109ce4124c8f07fd0c21c184f, type: 3}
       propertyPath: m_LocalRotation.w
@@ -16876,8 +16876,8 @@ MonoBehaviour:
   lockedText: Locked until the great bell tolls
   openText: Open the vault ({0} s)
   lockedPan: {fileID: 33041585}
-  lockedNote: The vault is on a time lock. It opens for a short while each time the
-    great bell tolls.
+  lockedNote: The vault is on a time-lock. It only opens during the great bell's
+    toll.
 --- !u!1001 &561002519
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33108,13 +33108,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObjectivePickup
   displayName: Giant Roll
-  takenHint: 'The Giant Roll is yours. It''s heavy: while you carry it you can''t
-    run, fight or lift bodies. Climb out through the clock face at the top of the
-    atrium.'
+  takenHint: The Holy Grail is finally yours. It's heavier than expected. Escape
+    with it through the clock face.
   pan: {fileID: 1610022107}
   carriedModel: {fileID: 454523316}
   pickupSound: {fileID: 8300000, guid: a7641ace73cf4194a80fab7ba6034444, type: 3}
   stingSound: {fileID: 8300000, guid: 4762c9842a753644c9204734ba4cc639, type: 3}
+  openedPart: {fileID: 3399083195288763087}
 --- !u!65 &1053282923
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -37975,7 +37975,7 @@ Transform:
   m_GameObject: {fileID: 1236897435}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3, y: -4, z: -4}
+  m_LocalPosition: {x: 3, y: -2.47, z: -4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -42366,13 +42366,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1372277675}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: 0.16484374, y: -0, z: -0, w: 0.9863197}
+  m_LocalPosition: {x: 0, y: 6.73, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1610022106}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 18.976, y: 0, z: 0}
 --- !u!1 &1376089587
 GameObject:
   m_ObjectHideFlags: 0
@@ -46281,7 +46281,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1598633271}
   - {fileID: 1175622426}
   - {fileID: 862131991}
   - {fileID: 637539482}
@@ -50146,68 +50145,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1001 &1598633270
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1484053560}
-    m_Modifications:
-    - target: {fileID: 5685366834816399357, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 19.290619
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685366834816399357, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 11.325
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685366834816399357, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 18.894024
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685366834816399357, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685366834816399357, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685366834816399357, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685366834816399357, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685366834816399357, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685366834816399357, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5685366834816399357, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6515078070032107173, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-      propertyPath: m_Name
-      value: CoinPile
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
---- !u!4 &1598633271 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5685366834816399357, guid: eff0f5a65acb9e94e8698d91757a9ff3, type: 3}
-  m_PrefabInstance: {fileID: 1598633270}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1600872008
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -54413,7 +54350,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1860883890815227672, guid: 10e2394b40668844583af99024bb3a80, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 16.45
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 1860883890815227672, guid: 10e2394b40668844583af99024bb3a80, type: 3}
       propertyPath: m_LocalRotation.w
@@ -61254,10 +61191,9 @@ PrefabInstance:
       objectReference: {fileID: 1265589604}
     - target: {fileID: 6716587943877440277, guid: 18dbb28c8c4cc5146bda7ad87e7fc31f, type: 3}
       propertyPath: hint
-      value: Floor 3, the Belfry Vault. The Giant Roll waits in the vault, and its
-        time lock only opens while the great bell tolls. The clock strikes the bell
-        every minute, but anything that hits it rings it too, and the guards come
-        to see why.
+      value: "Floor 3, the Belfry Vault. The Giant Roll is in the vault, and its
+        lock only opens while the great bell tolls. \n\nThe clock strikes the bell
+        every minute, but anything that hits it rings it too."
       objectReference: {fileID: 0}
     - target: {fileID: 6716587943877440277, guid: 18dbb28c8c4cc5146bda7ad87e7fc31f, type: 3}
       propertyPath: objective

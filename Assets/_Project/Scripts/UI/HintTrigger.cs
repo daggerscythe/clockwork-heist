@@ -18,7 +18,7 @@ public class HintTrigger : MonoBehaviour, IContinueState
         shown = true;
         foreach (HintTrigger twin in twins) twin.shown = true;
         if (pan != null) pan.Play(hint, !objective);
-        else if (objective && GameOptions.TutorialOff) FindAnyObjectByType<HUD>().ShowHint(hint);
+        else if (objective) FindAnyObjectByType<HUD>().ShowObjective(hint);
         else FindAnyObjectByType<HUD>().ShowNote(hint);
     }
 

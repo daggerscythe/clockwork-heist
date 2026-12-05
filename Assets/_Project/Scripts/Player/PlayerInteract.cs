@@ -15,6 +15,8 @@ public class PlayerInteract : MonoBehaviour
     private const float WaistHeight = 0.5f; // m up from the feet where the drop checks for walls
     private const float FloorSearch = 3f; // m down to look for floor under a dropped body
     private const float TapTime = 0.2f; // s of holding e on a body before the rustle and the bar start
+    private const float BodyMiddle = 1f; // m up from the feet where the player counts as standing in an exit
+    private const float PutDownDistance = 1.5f; // m in front of the player a carried objective like the giant roll is put down
 
     private PlayerController player;
     private PlayerInventory inventory;
@@ -80,8 +82,8 @@ public class PlayerInteract : MonoBehaviour
             return;
         }
 
-        // standing at an exit that waits for e like the shop ladder
-        LevelExit exit = LevelExit.PlayerInside;
+        // standing at an exit that waits for e like the shop ladder measured from the middle of the body
+        LevelExit exit = LevelExit.Around(transform.position + Vector3.up * BodyMiddle);
         if (exit != null)
         {
             holdTime = 0f;
@@ -173,16 +175,18 @@ public class PlayerInteract : MonoBehaviour
             bool hasLoot = loot != null && loot.HasCoins;
 
             // with the hands full like with the giant roll a body can only be looted
-            if (player.IsCarrying)
+            if (!player.IsCarrying)
             {
-                ShowPrompt(hasLoot ? "Loot" : "", hasLoot);
-                if (pressed && hasLoot) TakeCoins(loot);
+                ShowPrompt(hasLoot ? "Loot   Hold to pick up" : "Hold to pick up", true);
+                HoldBody(guard, loot, pressed);
                 return;
             }
-
-            ShowPrompt(hasLoot ? "Loot   Hold to pick up" : "Hold to pick up", true);
-            HoldBody(guard, loot, pressed);
-            return;
+            if (hasLoot)
+            {
+                ShowPrompt("Loot", true);
+                if (pressed) TakeCoins(loot);
+                return;
+            }
         }
 
         // an unaware guard with coins can be pickpocketed from behind
@@ -202,6 +206,14 @@ public class PlayerInteract : MonoBehaviour
         {
             ShowPrompt("Take coins", true);
             if (pressed) TakeCoins(loot);
+            return;
+        }
+
+        // with nothing else to use e puts a carried objective like the giant roll down in front
+        if (ObjectivePickup.Carried != null)
+        {
+            ShowPrompt("Put down the " + ObjectivePickup.Carried.DisplayName, true);
+            if (pressed) ObjectivePickup.Carried.PutDown(FloorInFront(PutDownDistance));
             return;
         }
 
@@ -338,18 +350,24 @@ public class PlayerInteract : MonoBehaviour
     // puts the body on the floor in front and makes a thud guards can hear
     private void DropInFront()
     {
-        Vector3 waist = transform.position + Vector3.up * WaistHeight;
-        Vector3 spot = transform.position + transform.forward * DropDistance;
-
-        // drop at the feet if a wall is in the way
-        if (Physics.Raycast(waist, transform.forward, DropDistance, lookMask, QueryTriggerInteraction.Ignore))
-            spot = transform.position;
-
-        // find the floor so the body never floats
-        if (Physics.Raycast(spot + Vector3.up, Vector3.down, out RaycastHit floor, FloorSearch, lookMask, QueryTriggerInteraction.Ignore))
-            spot = floor.point;
-
+        Vector3 spot = FloorInFront(DropDistance);
         carried.Drop(spot, Quaternion.LookRotation(transform.right));
         Sfx.At(Sfx.Bank.bodyDrop, spot);
+    }
+
+    // the floor a distance in front of the player or at their feet when a wall is in the way
+    private Vector3 FloorInFront(float distance)
+    {
+        Vector3 waist = transform.position + Vector3.up * WaistHeight;
+        Vector3 spot = transform.position + transform.forward * distance;
+
+        // at the feet if a wall is in the way
+        if (Physics.Raycast(waist, transform.forward, distance, lookMask, QueryTriggerInteraction.Ignore))
+            spot = transform.position;
+
+        // find the floor so nothing put down ever floats
+        if (Physics.Raycast(spot + Vector3.up, Vector3.down, out RaycastHit floor, FloorSearch, lookMask, QueryTriggerInteraction.Ignore))
+            spot = floor.point;
+        return spot;
     }
 }

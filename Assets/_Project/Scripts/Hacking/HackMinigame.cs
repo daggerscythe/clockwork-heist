@@ -8,7 +8,6 @@ using UnityEngine.UI;
 public class HackMinigame : MonoBehaviour
 {
     private enum Phase { Closed, Raising, Memorize, Glitch, Find, Result, Lowering }
-    private enum Change { Move, Turn }
 
     [SerializeField] private GameSettings settings;
     [SerializeField] private PlayerController player;
@@ -31,7 +30,10 @@ public class HackMinigame : MonoBehaviour
     private const float ResultTime = 1f; // s the result shows before the tablet goes down
     private const float WarningBeepGap = 1f; // s between warning beeps while a guard is onto the player
     private const float FeedEdge = 0.05f; // part of the feed at each edge where a prop counts as off screen
-    private const float TurnAngle = 45f; // degrees a turned prop rotates
+    private const float TurnAngle = 90f; // degrees a turned prop rotates
+    private const float SquareRatio = 0.75f; // a prop whose short side is at least this part of its long side looks the same turned so it only moves
+    private const float FitMargin = 0.1f; // m a changed prop may touch walls and neighbours at its sides
+    private const float FloorLift = 0.05f; // m above its bottom the fit check starts so the floor under it never counts
     private const float GlitchPeak = 1.5f; // above 1 so the static stays full for a moment around the switch
     private const float FillMargin = 0.97f; // pulls the raised tablet a bit closer so its screen surely covers the view
 
@@ -57,6 +59,7 @@ public class HackMinigame : MonoBehaviour
     private bool noticed; // true once a guard has fully spotted the player or a whistleblower ran for the alarm during this hack
     private float lastHealth; // player health last frame so a hit shows up
     private int clickMask; // things a click on the feed can hit
+    private int fitMask; // things a changed prop must not end up inside
 
     // hide the screen tablet and template and hook up the feed picture
     private void Awake()
@@ -68,6 +71,7 @@ public class HackMinigame : MonoBehaviour
         feed.texture = feedTexture;
         viewCamera = tablet.GetComponentInParent<Camera>();
         clickMask = ~LayerMask.GetMask("Player", "ShadowVolume", "Ignore Raycast");
+        fitMask = ~LayerMask.GetMask("ShadowVolume", "Ignore Raycast");
         Shader.SetGlobalFloat(GlitchId, 0f);
     }
 
@@ -265,24 +269,71 @@ public class HackMinigame : MonoBehaviour
         side.y = 0f;
         side.Normalize();
 
-        for (int i = 0; i < settings.hackDifferences && pool.Count > 0; i++)
+        while (changed.Count < settings.hackDifferences && pool.Count > 0)
         {
             Transform prop = pool[Random.Range(0, pool.Count)];
             pool.Remove(prop);
+            Vector3 position = prop.position;
+            Quaternion rotation = prop.rotation;
+            if (!ChangeProp(prop, side)) continue;
+
             changed.Add(prop);
-            changedFrom.Add(prop.position);
-            turnedFrom.Add(prop.rotation);
+            changedFrom.Add(position);
+            turnedFrom.Add(rotation);
             notFound.Add(prop);
 
-            switch ((Change)Random.Range(0, 3))
-            {
-                case Change.Move: prop.position += side * (RandomSign() * settings.hackShiftDistance); break;
-                case Change.Turn: prop.Rotate(0f, RandomSign() * TurnAngle, 0f, Space.World); break;
-            }
+            // physics only catches up on its next step so it is told now that the prop moved
+            Physics.SyncTransforms();
         }
+    }
 
-        // physics only catches up on its next step so it is told now that the props moved
-        Physics.SyncTransforms();
+    // moves a prop sideways by at least its own width or turns a long one a quarter turn where it still fits and is on the feed and says if it worked
+    private bool ChangeProp(Transform prop, Vector3 side)
+    {
+        Vector3 position = prop.position;
+        Quaternion rotation = prop.rotation;
+        Bounds start = BoundsOf(prop);
+
+        // something about as wide as it is long like a crate looks the same turned so it only moves
+        bool canTurn = Mathf.Min(start.size.x, start.size.z) < SquareRatio * Mathf.Max(start.size.x, start.size.z);
+        float width = Mathf.Abs(side.x) * start.size.x + Mathf.Abs(side.z) * start.size.z;
+        float shift = Mathf.Max(settings.hackShiftDistance, width);
+        float sign = RandomSign();
+        bool turnFirst = canTurn && Random.value < 0.5f;
+
+        // tries one change both ways then the other change both ways
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            bool turn = canTurn && (attempt < 2) == turnFirst;
+            float way = attempt % 2 == 0 ? sign : -sign;
+            if (turn) prop.Rotate(0f, way * TurnAngle, 0f, Space.World);
+            else prop.position += side * (way * shift);
+            if (Fits(prop) && IsOnFeed(prop.position)) return true;
+            prop.SetPositionAndRotation(position, rotation);
+        }
+        return false;
+    }
+
+    // true when nothing solid but the prop itself is where it now stands
+    private bool Fits(Transform prop)
+    {
+        Bounds box = BoundsOf(prop);
+        Vector3 half = new Vector3(Mathf.Max(box.extents.x - FitMargin, 0.01f), Mathf.Max(box.extents.y - FloorLift, 0.01f), Mathf.Max(box.extents.z - FitMargin, 0.01f));
+        foreach (Collider hit in Physics.OverlapBox(box.center + Vector3.up * FloorLift, half, Quaternion.identity, fitMask, QueryTriggerInteraction.Ignore))
+        {
+            if (!hit.transform.IsChildOf(prop)) return false;
+        }
+        return true;
+    }
+
+    // the box around everything a prop shows
+    private static Bounds BoundsOf(Transform prop)
+    {
+        Renderer[] renderers = prop.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return new Bounds(prop.position, Vector3.zero);
+        Bounds box = renderers[0].bounds;
+        foreach (Renderer r in renderers) box.Encapsulate(r.bounds);
+        return box;
     }
 
     // -1 or 1 at random

@@ -66,6 +66,18 @@ public class HUD : MonoBehaviour
         waitingNote = menuNote;
     }
 
+    // an objective note kept for the notes menu that goes on the plate instead of a card while the tutorial is off
+    public void ShowObjective(string text)
+    {
+        if (!GameOptions.TutorialOff)
+        {
+            ShowNote(text);
+            return;
+        }
+        Notes.Add(text);
+        ShowHint(text);
+    }
+
     // keep everything matching the player
     private void Update()
     {

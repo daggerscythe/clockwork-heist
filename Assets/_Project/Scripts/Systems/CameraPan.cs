@@ -108,8 +108,8 @@ public class CameraPan : MonoBehaviour
     {
         if (string.IsNullOrEmpty(noteAfter)) return;
         HUD hud = FindAnyObjectByType<HUD>();
-        if (!isTutorial && GameOptions.TutorialOff) hud.ShowHint(noteAfter);
-        else hud.ShowNote(noteAfter);
+        if (isTutorial) hud.ShowNote(noteAfter);
+        else hud.ShowObjective(noteAfter);
     }
 
     // a scene change in the middle of a pan never leaves the flag on

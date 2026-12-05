@@ -8,5 +8,5 @@ public class LevelObjective : MonoBehaviour
     [SerializeField] private string afterText = "Reach the service shaft at the top of the construction site."; // once it is taken
 
     // the line for the pause menu right now
-    public string Text => objective != null && objective.IsTaken ? afterText : beforeText;
+    public string Text => objective != null && objective.EverTaken ? afterText : beforeText;
 }

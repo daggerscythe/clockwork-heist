@@ -4099,6 +4099,7 @@ MonoBehaviour:
   carriedModel: {fileID: 0}
   pickupSound: {fileID: 0}
   stingSound: {fileID: 0}
+  openedPart: {fileID: 0}
 --- !u!4 &106154821
 Transform:
   m_ObjectHideFlags: 0
@@ -13818,19 +13819,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3989129795522531805, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2
+      value: 1.5480299
       objectReference: {fileID: 0}
     - target: {fileID: 3989129795522531805, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2.6
+      value: 2.416154
       objectReference: {fileID: 0}
     - target: {fileID: 3989129795522531805, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
       propertyPath: m_LocalScale.z
-      value: 2
+      value: 1.4133385
       objectReference: {fileID: 0}
     - target: {fileID: 3989129795522531805, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 41.5
+      value: 40.946
       objectReference: {fileID: 0}
     - target: {fileID: 3989129795522531805, guid: 4c989466d932c0c49b61a213134a08b2, type: 3}
       propertyPath: m_LocalPosition.y
