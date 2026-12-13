@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// e picks up drops and hides bodies takes coins drinks tonics opens the shop and the vault hacks cameras and held behind a guard pickpockets
+// e picks up drops and hides bodies takes coins gadgets and tonics opens doors the shop and the vault hacks cameras and held behind a guard pickpockets
 [RequireComponent(typeof(PlayerController))]
 [RequireComponent(typeof(PlayerInventory))]
 public class PlayerInteract : MonoBehaviour
@@ -63,10 +63,8 @@ public class PlayerInteract : MonoBehaviour
     // empties the shoulder without dropping so a checkpoint restore can put the guard back
     public void ForgetCarried()
     {
-        carried = null;
+        EmptyShoulder();
         holdTime = 0f;
-        player.IsCarrying = false;
-        ShowCarried(null);
     }
 
     // works out what e would do on whatever the player is looking at
@@ -83,10 +81,13 @@ public class PlayerInteract : MonoBehaviour
         // looking away from a body ends the hold on it
         if (heldBody != null && (target == null || target.GetComponentInParent<EnemyHealth>() != heldBody)) EndBodyHold();
 
-        if (carried != null)
+        // with a body on the shoulder e hides it in a stash being looked at
+        BodyStash stash = carried != null && target != null ? target.GetComponentInParent<BodyStash>() : null;
+        if (stash != null)
         {
             holdTime = 0f;
-            UpdateCarrying(target, pressed);
+            ShowPrompt("Hide body", true);
+            if (pressed) HideCarried(stash);
             return;
         }
 
@@ -100,8 +101,8 @@ public class PlayerInteract : MonoBehaviour
             return;
         }
 
-        // a camera in hack range can be hacked with a kit while standing on the ground
-        if (aimedCamera != null)
+        // a camera in hack range can be hacked with a kit while standing on the ground with no body on the shoulder
+        if (aimedCamera != null && carried == null)
         {
             holdTime = 0f;
             string blocked = WhyCantHack(aimedCamera);
@@ -130,13 +131,14 @@ public class PlayerInteract : MonoBehaviour
             return;
         }
 
-        // the floor objective like the vault keycard
+        // the floor objective like the vault keycard and one that goes on the shoulder needs the body put down first
         ObjectivePickup objective = item != null ? item.GetComponent<ObjectivePickup>() : null;
         if (objective != null)
         {
             holdTime = 0f;
-            ShowPrompt("Take the " + objective.DisplayName, true);
-            if (pressed) objective.Take();
+            bool handsFull = carried != null && objective.GoesOnShoulder;
+            ShowPrompt(handsFull ? "Hands full" : "Take the " + objective.DisplayName, !handsFull);
+            if (pressed && !handsFull) objective.Take();
             return;
         }
 
@@ -193,6 +195,14 @@ public class PlayerInteract : MonoBehaviour
             {
                 ShowPrompt("Loot", true);
                 if (pressed) TakeCoins(loot);
+                return;
+            }
+
+            // with nothing else to use e drops the body on the shoulder in front
+            if (carried != null)
+            {
+                ShowPrompt("Drop body", true);
+                if (pressed) DropCarried();
                 return;
             }
         }
@@ -345,31 +355,29 @@ public class PlayerInteract : MonoBehaviour
         holdTime = 0f;
     }
 
-    // while carrying e hides the body in a stash being looked at or drops it in front
-    private void UpdateCarrying(Collider target, bool pressed)
+    // hides the body on the shoulder in a stash without a sound guards can hear
+    private void HideCarried(BodyStash stash)
     {
-        BodyStash stash = target != null ? target.GetComponentInParent<BodyStash>() : null;
-        ShowPrompt(stash != null ? "Hide body" : "Drop body", true);
-        if (!pressed) return;
-
-        if (stash != null)
-        {
-            carried.Hide(stash.ExitPoint.position, stash.ExitPoint.rotation);
-            Sfx.At(Sfx.Bank.bodyStash, stash.transform.position);
-        }
-        else DropInFront();
-
-        carried = null;
-        player.IsCarrying = false;
-        ShowCarried(null);
+        carried.Hide(stash.ExitPoint.position, stash.ExitPoint.rotation);
+        Sfx.At(Sfx.Bank.bodyStash, stash.transform.position);
+        EmptyShoulder();
     }
 
     // puts the body on the floor in front and makes a thud guards can hear
-    private void DropInFront()
+    private void DropCarried()
     {
         Vector3 spot = FloorInFront(DropDistance);
         carried.Drop(spot, Quaternion.LookRotation(transform.right));
         Sfx.At(Sfx.Bank.bodyDrop, spot);
+        EmptyShoulder();
+    }
+
+    // nothing on the shoulder any more
+    private void EmptyShoulder()
+    {
+        carried = null;
+        player.IsCarrying = false;
+        ShowCarried(null);
     }
 
     // the floor a distance in front of the player or at their feet when a wall is in the way

@@ -30,6 +30,9 @@ public class ObjectivePickup : MonoBehaviour, ICheckpointState, IContinueState
     // name in the prompt
     public string DisplayName => displayName;
 
+    // true for one carried on the shoulder like the giant roll which needs both hands
+    public bool GoesOnShoulder => carriedModel != null;
+
     // a carried objective starts off the shoulder and the box and spot are remembered
     private void Awake()
     {

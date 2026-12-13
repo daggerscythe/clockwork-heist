@@ -43053,7 +43053,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Door
   leaves:
   - {fileID: 767874561}
-  openAngle: 95
+  openAngle: -95
   openTime: 0.6
   alwaysLocked: 0
   key: {fileID: 0}
