@@ -7,9 +7,12 @@ public class PlayerStealth : MonoBehaviour
     [SerializeField] private GameSettings settings;
 
     private const float HeadBelowTop = 0.2f; // m from the top of the capsule to the eyes
+    private const float FeetLift = 0.1f; // m above the feet the look for the floor starts
+    private const float FloorSearch = 0.5f; // m below the feet a floor still counts as the one the player stands on
 
     private PlayerController player;
     private CharacterController controller;
+    private int floorMask; // floors the player can stand on
 
     // how far away enemies can hear player
     public float NoiseRadius { get; private set; }
@@ -21,6 +24,7 @@ public class PlayerStealth : MonoBehaviour
     {
         player = GetComponent<PlayerController>();
         controller = GetComponent<CharacterController>();
+        floorMask = ~LayerMask.GetMask("Player", "ShadowVolume", "Ignore Raycast", "Interactable", "Enemy");
     }
 
     // work out the noise and visibility every frame
@@ -53,9 +57,13 @@ public class PlayerStealth : MonoBehaviour
         return multiplier;
     }
 
-    // true when no lamp reaches the player's head or chest the two points guards look for
+    // true when the floor under the player is out of lamplight like the purple tint shows and in the air when no lamp reaches the head or chest
     private bool IsInShadow()
     {
+        Vector3 feet = transform.position + Vector3.up * FeetLift;
+        if (Physics.Raycast(feet, Vector3.down, out RaycastHit floor, FloorSearch, floorMask, QueryTriggerInteraction.Ignore))
+            return !Lamplight.LightsSurface(floor.point, floor.normal);
+
         Vector3 chest = transform.position + Vector3.up * (controller.height / 2f);
         Vector3 head = transform.position + Vector3.up * (controller.height - HeadBelowTop);
         return !Lamplight.IsLit(chest) && !Lamplight.IsLit(head);

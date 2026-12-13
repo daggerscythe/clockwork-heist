@@ -114,7 +114,7 @@ public class TeleportAbility : MonoBehaviour
             landsOnFloor = hit.normal.y > FloorFacing;
             bool fits = TeleportSpot.Find(hit, controller.radius, controller.height, solidMask, out targetCenter);
             if (!fits) targetCenter = SurfaceSpot(hit);
-            isLegal = ready && fits && InShadow(targetCenter);
+            isLegal = ready && fits && InShadow(hit);
             return;
         }
 
@@ -122,7 +122,7 @@ public class TeleportAbility : MonoBehaviour
         float reach = hitSomething ? hit.distance : MaxDistance;
         for (float distance = reach - controller.radius; distance > MinAirDistance; distance -= ShadowStep)
         {
-            if (!DropToFloor(origin + direction * distance, out Vector3 landing) || !InShadow(landing)) continue;
+            if (!DropToFloor(origin + direction * distance, out Vector3 landing, out RaycastHit floor) || !InShadow(floor)) continue;
             targetCenter = landing;
             isLegal = ready;
             return;
@@ -130,14 +130,14 @@ public class TeleportAbility : MonoBehaviour
 
         // nowhere dark to land so the red marker sits on the floor under the end of the aim
         Vector3 end = origin + direction * (reach - controller.radius);
-        if (!DropToFloor(end, out targetCenter)) targetCenter = end;
+        if (!DropToFloor(end, out targetCenter, out _)) targetCenter = end;
     }
 
-    // the standing spot on the floor straight below a point or false when there is no floor the capsule fits on
-    private bool DropToFloor(Vector3 point, out Vector3 center)
+    // the standing spot on the floor straight below a point and the floor itself or false when there is no floor the capsule fits on
+    private bool DropToFloor(Vector3 point, out Vector3 center, out RaycastHit floor)
     {
         center = point;
-        if (!Physics.Raycast(point, Vector3.down, out RaycastHit floor, MaxDistance, solidMask, QueryTriggerInteraction.Ignore)) return false;
+        if (!Physics.Raycast(point, Vector3.down, out floor, MaxDistance, solidMask, QueryTriggerInteraction.Ignore)) return false;
         if (floor.normal.y <= FloorFacing) return false;
         return TeleportSpot.Find(floor, controller.radius, controller.height, solidMask, out center);
     }
@@ -149,11 +149,10 @@ public class TeleportAbility : MonoBehaviour
         return hit.point + hit.normal * controller.radius + Vector3.up * lift;
     }
 
-    // true when no part of the capsule at this center touches lamplight
-    private bool InShadow(Vector3 center)
+    // true when the floor or wall the marker stands on is out of every lamp's light just as the purple tint shows it
+    private bool InShadow(RaycastHit surface)
     {
-        Vector3 toEnd = Vector3.up * (controller.height / 2f - controller.radius);
-        return !Lamplight.IsLit(center) && !Lamplight.IsLit(center + toEnd) && !Lamplight.IsLit(center - toEnd);
+        return !Lamplight.LightsSurface(surface.point, surface.normal);
     }
 
     // moves the marker to the target and colors it green or red
