@@ -21,6 +21,7 @@ public class PlayerController : MonoBehaviour
     private const float RisePart = 0.6f; // share of the climb spent going up before going forward
     private const float SkinGap = 0.02f; // m the fit checks shrink the capsule so touching walls is fine
     private const float GuardRadius = 0.4f; // m how wide a standing guard is solid around his feet
+    private const float WebJump = 250f; // px of mouse movement in one frame past which the web counts it as a browser glitch
 
     private CharacterController controller;
     private PlayerControls controls;
@@ -38,6 +39,7 @@ public class PlayerController : MonoBehaviour
     private Vector3 vaultStart; // feet where the climb began
     private Vector3 vaultEnd; // feet on top of the ledge
     private float vaultRiseY; // height the feet go up to before moving forward
+    private bool wasLocked; // on the web true when the mouse was locked last frame so the first frame after it comes back is skipped
 
     public bool IsCrouching { get; private set; }
     public bool IsSprinting { get; private set; }
@@ -117,13 +119,25 @@ public class PlayerController : MonoBehaviour
     private void Look()
     {
         if (LookLocked) return;
-        Vector2 delta = controls.Player.Look.ReadValue<Vector2>() * settings.lookSensitivity * GameOptions.Sensitivity;
+        Vector2 mouse = controls.Player.Look.ReadValue<Vector2>();
+        if (!MouseIsSteady(mouse)) return;
+        Vector2 delta = mouse * settings.lookSensitivity * GameOptions.Sensitivity;
 
         // turn the body left and right
         transform.Rotate(0f, delta.x, 0f);
 
         // tilt up and down and stop at the limit and the camera gets it in place camera
         pitch = Mathf.Clamp(pitch - delta.y, -MaxLookAngle, MaxLookAngle);
+    }
+
+    // on the web the browser can let go of the mouse or send one huge jump when it leaves the page and comes back so those frames turn nothing
+    private bool MouseIsSteady(Vector2 mouse)
+    {
+        if (Application.platform != RuntimePlatform.WebGLPlayer) return true;
+        bool locked = Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
+        bool steady = locked && wasLocked && mouse.magnitude < WebJump;
+        wasLocked = locked;
+        return steady;
     }
 
     // crouch while the key is held and stay crouched if something is above

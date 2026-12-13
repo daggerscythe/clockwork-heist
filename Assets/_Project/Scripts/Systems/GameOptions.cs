@@ -46,6 +46,10 @@ public static class GameOptions
         UnlimitedHealth = false;
         TutorialOff = false;
         Apply();
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // the browser lets go of the mouse on esc and the game has to know so it can pause
+        WebGLInput.stickyCursorLock = false;
+#endif
     }
 
     // turns the pixel pass on or off and saves it

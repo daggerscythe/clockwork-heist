@@ -89,8 +89,10 @@ public class NotePopup : MonoBehaviour
         gameObject.SetActive(false);
         TimeScaleManager.Instance.Release(this);
         if (inputWasOn) GameManager.Instance.SetPlayerInput(true);
-        Cursor.lockState = cursorLock;
-        Cursor.visible = cursorVisible;
+
+        // playing always has the mouse locked and on the web the click on continue lets the browser lock it again
+        Cursor.lockState = inputWasOn ? CursorLockMode.Locked : cursorLock;
+        Cursor.visible = !inputWasOn && cursorVisible;
     }
 
     // a scene change never leaves the flag on

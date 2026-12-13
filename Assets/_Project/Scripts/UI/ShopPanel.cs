@@ -15,8 +15,6 @@ public class ShopPanel : MonoBehaviour
     [SerializeField] private string ownedColor = "#7FB8A0"; // verdigris for an upgrade bought to its top tier
 
     private Button[] rows; // one button per item in stock order
-    private CursorLockMode cursorLock; // how the cursor was before the shop opened
-    private bool cursorVisible;
 
     // the open shop or null so esc can close it like a menu layer
     public static ShopPanel Showing { get; private set; }
@@ -47,22 +45,20 @@ public class ShopPanel : MonoBehaviour
         gameObject.SetActive(true);
         Showing = this;
         GameManager.Instance.SetPlayerInput(false);
-        cursorLock = Cursor.lockState;
-        cursorVisible = Cursor.visible;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         messageText.text = "";
         Refresh();
     }
 
-    // the back button and esc give the controls and the cursor back
+    // the back button and esc give the controls back and lock the mouse again
     public void Close()
     {
         Showing = null;
         gameObject.SetActive(false);
         GameManager.Instance.SetPlayerInput(true);
-        Cursor.lockState = cursorLock;
-        Cursor.visible = cursorVisible;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     // buys one of an item if the coins are enough and keeps it in the save
