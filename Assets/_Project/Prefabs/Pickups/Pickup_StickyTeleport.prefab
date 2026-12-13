@@ -162,7 +162,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GadgetPickup
   gadget: 1
   amount: 3
-  note: 
+  note: "You picked up a Sticky Teleport. Open the ability wheel with mouse wheel
+    and select Sticky Teleport. \nAim: hold right click\nFire: release right click\n\nIt
+    takes you wherever it lands, even into light. \nIf it lands on a moving object,
+    it rides along and takes you where it gets dropped. If you can't fit where it
+    lands, it stays there and you can pick it back up."
 --- !u!114 &7469250816533857293
 MonoBehaviour:
   m_ObjectHideFlags: 0

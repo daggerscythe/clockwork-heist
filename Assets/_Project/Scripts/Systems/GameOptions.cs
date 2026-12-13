@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// player settings saved between runs and cheats and the tutorial switch that reset every launch
+// player settings saved between runs and cheats that reset every launch
 public static class GameOptions
 {
     public const float MinSensitivity = 0.25f; // lowest mouse sensitivity multiplier
@@ -12,6 +12,7 @@ public static class GameOptions
     private const string VolumeKey = "volume";
     private const string SensitivityKey = "sensitivity";
     private const string BrightnessKey = "brightness";
+    private const string TutorialKey = "tutorial";
 
     // true draws the game with big pixels
     public static bool Pixelation { get; private set; } = true;
@@ -31,7 +32,7 @@ public static class GameOptions
     // guard hits do no damage
     public static bool UnlimitedHealth { get; private set; }
 
-    // tutorial notes and the guide arrow are off for the rest of this run
+    // tutorial notes and the guide arrow are off until the player turns them back on
     public static bool TutorialOff { get; private set; }
 
     // reads the saved settings before the first scene loads and turns the cheats off
@@ -42,9 +43,9 @@ public static class GameOptions
         Volume = PlayerPrefs.GetFloat(VolumeKey, 1f);
         Sensitivity = PlayerPrefs.GetFloat(SensitivityKey, 1f);
         Brightness = PlayerPrefs.GetFloat(BrightnessKey, 1f);
+        TutorialOff = PlayerPrefs.GetInt(TutorialKey, 0) == 1;
         UnlimitedGadgets = false;
         UnlimitedHealth = false;
-        TutorialOff = false;
         Apply();
 #if UNITY_WEBGL && !UNITY_EDITOR
         // the browser lets go of the mouse on esc and the game has to know so it can pause
@@ -99,10 +100,12 @@ public static class GameOptions
         UnlimitedHealth = on;
     }
 
-    // the turn off tutorial button and a new run from the main menu
+    // the turn off tutorial button on a note card and the tutorial row in the settings and saves it
     public static void SetTutorialOff(bool off)
     {
         TutorialOff = off;
+        PlayerPrefs.SetInt(TutorialKey, off ? 1 : 0);
+        PlayerPrefs.Save();
     }
 
     // hands the values to the systems that use them

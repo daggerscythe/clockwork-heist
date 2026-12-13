@@ -71,7 +71,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GadgetPickup
   gadget: 2
   amount: 3
-  note: 
+  note: "You picked up a Decoy. Open the ability wheel with mouse wheel and select
+    Decoy. \nAim: hold right click\nThrow: release right click\n\nIts whistle pulls
+    nearby guards to it, and keeps them distracted until it dissipates."
 --- !u!114 &6508778521007747019
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -7,16 +7,25 @@ public class TutorialStep : MonoBehaviour
     [SerializeField] private float reachRadius = 1.5f; // m from this spot the player must come when there is nothing to take
     [SerializeField] private float arrowHeight = 1f; // m above the step the arrow points at
 
-    // true for a step that ends by taking something
-    public bool IsTake => takeTarget != null;
+    private GadgetPickup gadgetPickup; // the take target when it is a gadget or null
+
+    // true once the thing to take is gone
+    public bool IsTaken => takeTarget != null && !takeTarget.activeInHierarchy;
 
     // where the arrow points
     public Vector3 ArrowPoint => (takeTarget != null ? takeTarget.transform.position : transform.position) + Vector3.up * arrowHeight;
 
-    // true once the thing is taken or the player stands close enough
+    // a gadget to take is remembered so another pickup of the same gadget can finish the step
+    private void Awake()
+    {
+        if (takeTarget != null) gadgetPickup = takeTarget.GetComponent<GadgetPickup>();
+    }
+
+    // true once the thing is taken or its gadget was explained by another pickup or the player stands close enough
     public bool IsDone(Vector3 player)
     {
-        if (takeTarget != null) return !takeTarget.activeInHierarchy;
+        if (gadgetPickup != null && RunState.WasTaught(gadgetPickup.Gadget)) return true;
+        if (takeTarget != null) return IsTaken;
         return Vector3.Distance(player, transform.position) <= reachRadius;
     }
 }

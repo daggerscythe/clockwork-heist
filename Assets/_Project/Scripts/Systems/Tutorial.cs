@@ -23,7 +23,7 @@ public class Tutorial : MonoBehaviour, ICheckpointState, IContinueState
     {
         for (int i = steps.Length - 1; i > current; i--)
         {
-            if (steps[i].IsTake && steps[i].IsDone(player.position))
+            if (steps[i].IsTaken)
             {
                 current = i + 1;
                 break;

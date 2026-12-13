@@ -162,7 +162,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GadgetPickup
   gadget: 4
   amount: 2
-  note: 
+  note: "You picked up a Hack Kit. Hack cameras with it so it never detects you again.
+    You do not need to select it to use it. \n\nAim at a camera close enough and
+    press E to hack it."
 --- !u!114 &6100906905779337561
 MonoBehaviour:
   m_ObjectHideFlags: 0

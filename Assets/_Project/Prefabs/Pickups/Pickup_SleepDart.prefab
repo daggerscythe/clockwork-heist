@@ -255,7 +255,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GadgetPickup
   gadget: 3
   amount: 5
-  note: 
+  note: "You picked up a Sleep Dart. Open the ability wheel with mouse wheel and
+    select Sleep Dart. \nAim: hold right click\nFire: release right click\n\nA dart
+    puts any guard to sleep for 60 s. "
 --- !u!114 &6341931879486983460
 MonoBehaviour:
   m_ObjectHideFlags: 0

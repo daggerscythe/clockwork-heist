@@ -5,10 +5,9 @@ public class GadgetPickup : MonoBehaviour, ICheckpointState, IContinueState
 {
     [SerializeField] private Ability gadget = Ability.Decoy;
     [SerializeField] private int amount = 1; // how many the player gets
-    [SerializeField, TextArea] private string note; // tutorial note shown the first time it is taken or empty for none
+    [SerializeField, TextArea] private string note; // tutorial note for the first pickup of this gadget in a run or empty for none
 
     private bool wasThere; // true when it was still lying there at the last checkpoint
-    private bool noteShown; // the note only comes up once
 
     // which gadget this gives
     public Ability Gadget => gadget;
@@ -20,9 +19,9 @@ public class GadgetPickup : MonoBehaviour, ICheckpointState, IContinueState
         inventory.Add(gadget, amount);
         gameObject.SetActive(false);
 
-        // how to use the gadget right when the player has it
-        if (note == "" || noteShown) return;
-        noteShown = true;
+        // the first pickup of each gadget in a run explains it and one taken with the tutorial off doesn't count so the card still shows once it is back on
+        if (note == "" || RunState.WasTaught(gadget)) return;
+        if (!GameOptions.TutorialOff) RunState.Teach(gadget);
         FindAnyObjectByType<HUD>().ShowNote(note);
     }
 

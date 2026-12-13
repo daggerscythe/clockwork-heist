@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 public class NotePopup : MonoBehaviour
 {
     [SerializeField] private TMP_Text noteText; // the note on the card
+    [SerializeField] private string offHint = "Tutorial off. You can turn it back on in Settings."; // shown on the plate after turn off tutorial
 
     private readonly Queue<string> waiting = new Queue<string>(); // notes that came in while one was open
     private PlayerController player;
@@ -66,12 +67,13 @@ public class NotePopup : MonoBehaviour
         else Close();
     }
 
-    // the turn off tutorial button stops the notes and the arrow for the rest of the run
+    // the turn off tutorial button stops the notes and the arrow until the tutorial row in the settings turns them back on
     public void TurnOffTutorial()
     {
         GameOptions.SetTutorialOff(true);
         waiting.Clear();
         Close();
+        FindAnyObjectByType<HUD>().ShowHint(offHint);
     }
 
     // puts a note on the card with the pen sound

@@ -6,35 +6,40 @@ using UnityEngine.SceneManagement;
 public static class SaveFile
 {
     private const string Key = "save"; // player prefs key the save is kept under
+    private const int Version = 2; // goes up whenever what is saved changes so an older save is never read
 
     // everything written to disk
     [System.Serializable]
     private class Data
     {
+        public int version; // the version the save was written by
         public string scene; // floor the checkpoint is on
         public Vector3 position; // where the player comes back
         public Quaternion rotation; // which way the player faces there
         public string nextFloor; // floor the shop leads to
         public int[] upgrades; // shop upgrade tiers in upgrade order
+        public bool[] taught; // gadgets whose tutorial card showed in Ability order
         public List<string> ids = new List<string>(); // every saved object on the floor
         public List<string> states = new List<string>(); // the state of each one in the same order
     }
 
     private static Data continuing; // the save being continued until its floor has loaded
 
-    // true while there is a game to continue
-    public static bool Exists => PlayerPrefs.HasKey(Key);
+    // true while there is a game to continue that this version of the game can read
+    public static bool Exists => PlayerPrefs.HasKey(Key) && Read().version == Version;
 
     // writes the floor the spot the upgrades and every object in the loaded scene that keeps a state
     public static void Write(Vector3 position, Quaternion rotation)
     {
         Data data = new Data
         {
+            version = Version,
             scene = SceneManager.GetActiveScene().name,
             position = position,
             rotation = rotation,
             nextFloor = RunState.NextFloor,
             upgrades = RunState.Upgrades,
+            taught = RunState.Taught,
         };
         foreach (MonoBehaviour behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
@@ -57,9 +62,15 @@ public static class SaveFile
     // the continue button reads the save hands the upgrades back to the run and gives the floor to load
     public static string StartContinue()
     {
-        continuing = JsonUtility.FromJson<Data>(PlayerPrefs.GetString(Key));
-        RunState.Resume(continuing.upgrades, continuing.nextFloor);
+        continuing = Read();
+        RunState.Resume(continuing.upgrades, continuing.nextFloor, continuing.taught);
         return continuing.scene;
+    }
+
+    // the save on disk as it was written
+    private static Data Read()
+    {
+        return JsonUtility.FromJson<Data>(PlayerPrefs.GetString(Key));
     }
 
     // on a continued floor puts every saved object back and gives the player spot or false on a normal start

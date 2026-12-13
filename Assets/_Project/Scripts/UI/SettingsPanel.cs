@@ -12,6 +12,7 @@ public class SettingsPanel : MonoBehaviour
     [SerializeField] private TMP_Text sensitivityText;
     [SerializeField] private Slider brightnessSlider;
     [SerializeField] private TMP_Text brightnessText;
+    [SerializeField] private Toggle tutorialToggle; // on while tutorial cards and the guide arrow show
     [SerializeField] private Toggle unlimitedGadgetsToggle;
     [SerializeField] private Toggle unlimitedHealthToggle;
 
@@ -36,6 +37,7 @@ public class SettingsPanel : MonoBehaviour
         volumeSlider.onValueChanged.AddListener(OnVolume);
         sensitivitySlider.onValueChanged.AddListener(OnSensitivity);
         brightnessSlider.onValueChanged.AddListener(OnBrightness);
+        tutorialToggle.onValueChanged.AddListener(OnTutorial);
         unlimitedGadgetsToggle.onValueChanged.AddListener(GameOptions.SetUnlimitedGadgets);
         unlimitedHealthToggle.onValueChanged.AddListener(GameOptions.SetUnlimitedHealth);
     }
@@ -47,6 +49,7 @@ public class SettingsPanel : MonoBehaviour
         volumeSlider.SetValueWithoutNotify(Mathf.Round(GameOptions.Volume * MaxVolume));
         sensitivitySlider.SetValueWithoutNotify(GameOptions.Sensitivity);
         brightnessSlider.SetValueWithoutNotify(GameOptions.Brightness);
+        tutorialToggle.SetIsOnWithoutNotify(!GameOptions.TutorialOff);
         unlimitedGadgetsToggle.SetIsOnWithoutNotify(GameOptions.UnlimitedGadgets);
         unlimitedHealthToggle.SetIsOnWithoutNotify(GameOptions.UnlimitedHealth);
         ShowNumbers();
@@ -75,6 +78,12 @@ public class SettingsPanel : MonoBehaviour
         brightnessSlider.SetValueWithoutNotify(snapped);
         GameOptions.SetBrightness(snapped);
         ShowNumbers();
+    }
+
+    // the tutorial toggle shows the tutorial while it is on
+    private void OnTutorial(bool on)
+    {
+        GameOptions.SetTutorialOff(!on);
     }
 
     // the numbers next to the sliders

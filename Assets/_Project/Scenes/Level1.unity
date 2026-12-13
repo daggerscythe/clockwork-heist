@@ -45233,11 +45233,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3424497127784493649, guid: 359519ee207254c47a5ef75f3884fe60, type: 3}
-      propertyPath: note
-      value: You can hack a camera to not be detected by it, but you need a Hack
-        Kit for it. Get close enough and use the kit on the camera.
-      objectReference: {fileID: 0}
-    - target: {fileID: 3424497127784493649, guid: 359519ee207254c47a5ef75f3884fe60, type: 3}
       propertyPath: amount
       value: 1
       objectReference: {fileID: 0}
@@ -62748,17 +62743,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6156063491297637673, guid: f02fe6cb6dde9d343a381ef2b78e8bdd, type: 3}
-      propertyPath: note
-      value: 'Sticky Teleport takes you wherever it lands, even into light. Pick
-        it on the wheel, aim, and throw it over the cage wall.
-
-
-        If it lands
-        on a moving object, it rides along and takes you to where it gets dropped.
-        Does not work if it lands in a space where you cannot fit, but you can pick
-        it back up.'
-      objectReference: {fileID: 0}
-    - target: {fileID: 6156063491297637673, guid: f02fe6cb6dde9d343a381ef2b78e8bdd, type: 3}
       propertyPath: amount
       value: 2
       objectReference: {fileID: 0}
@@ -71181,16 +71165,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5917074158817090179, guid: 494cccc4c89bc6d42ac689ed7a8238cc, type: 3}
-      propertyPath: note
-      value: 'Pick Sleep Dart on the wheel. A dart puts any guard to sleep for 60s.
-
-
-        Aim:
-        hold right click
-
-        Fire: release right click'
-      objectReference: {fileID: 0}
-    - target: {fileID: 5917074158817090179, guid: 494cccc4c89bc6d42ac689ed7a8238cc, type: 3}
       propertyPath: amount
       value: 3
       objectReference: {fileID: 0}
@@ -75468,16 +75442,6 @@ PrefabInstance:
     - target: {fileID: 804594420601313044, guid: 642f66c0ef0b84541874aa3d97a4beb4, type: 3}
       propertyPath: m_Name
       value: K1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8003151541793365586, guid: 642f66c0ef0b84541874aa3d97a4beb4, type: 3}
-      propertyPath: note
-      value: 'Gadgets. Hold the mouse wheel to open the wheel, point at Decoy and
-        let go. Hold right click to aim and release to throw.
-
-
-        A Decoy''s
-        whistle pulls nearby guards to it. Throw one away from the doorway he guards,
-        then slip past.'
       objectReference: {fileID: 0}
     - target: {fileID: 8003151541793365586, guid: 642f66c0ef0b84541874aa3d97a4beb4, type: 3}
       propertyPath: amount

@@ -47,10 +47,9 @@ public class MainMenu : MonoBehaviour
         else StartNewGame();
     }
 
-    // starts over on the first floor with nothing carried no save and the tutorial on
+    // starts over on the first floor with nothing carried and no save
     public void StartNewGame()
     {
-        GameOptions.SetTutorialOff(false);
         RunState.Clear();
         SaveFile.Delete();
         SceneManager.LoadScene(firstScene);
@@ -66,7 +65,6 @@ public class MainMenu : MonoBehaviour
     public void Continue()
     {
         if (!SaveFile.Exists) return;
-        GameOptions.SetTutorialOff(false);
         SceneManager.LoadScene(SaveFile.StartContinue());
     }
 
