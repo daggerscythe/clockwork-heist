@@ -17,12 +17,15 @@ public class PlayerInteract : MonoBehaviour
     private const float TapTime = 0.2f; // s of holding e on a body before the rustle and the bar start
     private const float BodyMiddle = 1f; // m up from the feet where the player counts as standing in an exit
     private const float PutDownDistance = 1.5f; // m in front of the player a carried objective like the giant roll is put down
+    private const float PickupAim = 0.1f; // m of slack around the crosshair when looking for a pickup lying on a prop
 
     private PlayerController player;
     private PlayerInventory inventory;
     private PlayerHealth health;
     private PlayerControls controls;
     private int lookMask; // things the player can look at or that block the view
+    private int pickupMask; // only pickups coins tonics and objectives
+    private int pickupLayer; // the layer pickups sit on
     private EnemyHealth carried; // body on the shoulder or null
     private float holdTime; // s e has been held for a pickpocket or on a body
     private float holdLength = 1f; // s the current hold takes to fill
@@ -46,6 +49,8 @@ public class PlayerInteract : MonoBehaviour
         inventory = GetComponent<PlayerInventory>();
         health = GetComponent<PlayerHealth>();
         lookMask = ~LayerMask.GetMask("Player", "ShadowVolume", "Ignore Raycast");
+        pickupLayer = LayerMask.NameToLayer("Interactable");
+        pickupMask = 1 << pickupLayer;
         ShowCarried(null);
     }
 
@@ -71,6 +76,9 @@ public class PlayerInteract : MonoBehaviour
         Collider target = looking && hit.distance <= settings.interactRange ? hit.collider : null;
         SecurityCamera aimedCamera = looking ? hit.collider.GetComponentInParent<SecurityCamera>() : null;
         bool pressed = controls.Player.Interact.WasPressedThisFrame();
+
+        // a pickup sunk into the prop it lies on like a bench seat still counts when that prop is all that is in the way
+        Collider item = target != null && target.gameObject.layer != pickupLayer ? PickupOn(target) : target;
 
         // looking away from a body ends the hold on it
         if (heldBody != null && (target == null || target.GetComponentInParent<EnemyHealth>() != heldBody)) EndBodyHold();
@@ -103,7 +111,7 @@ public class PlayerInteract : MonoBehaviour
         }
 
         // gadgets lying around including a stuck sticky teleport
-        GadgetPickup pickup = target != null ? target.GetComponent<GadgetPickup>() : null;
+        GadgetPickup pickup = item != null ? item.GetComponent<GadgetPickup>() : null;
         if (pickup != null)
         {
             holdTime = 0f;
@@ -113,7 +121,7 @@ public class PlayerInteract : MonoBehaviour
         }
 
         // a health tonic is drunk on the spot and waits while health is full
-        HealthPickup tonic = target != null ? target.GetComponent<HealthPickup>() : null;
+        HealthPickup tonic = item != null ? item.GetComponent<HealthPickup>() : null;
         if (tonic != null)
         {
             holdTime = 0f;
@@ -123,7 +131,7 @@ public class PlayerInteract : MonoBehaviour
         }
 
         // the floor objective like the vault keycard
-        ObjectivePickup objective = target != null ? target.GetComponent<ObjectivePickup>() : null;
+        ObjectivePickup objective = item != null ? item.GetComponent<ObjectivePickup>() : null;
         if (objective != null)
         {
             holdTime = 0f;
@@ -202,10 +210,11 @@ public class PlayerInteract : MonoBehaviour
         holdTime = 0f;
 
         // a coin pile in the level
-        if (guard == null && loot != null && loot.HasCoins)
+        Loot pile = item != null ? item.GetComponentInParent<Loot>() : null;
+        if (guard == null && pile != null && pile.HasCoins)
         {
             ShowPrompt("Take coins", true);
-            if (pressed) TakeCoins(loot);
+            if (pressed) TakeCoins(pile);
             return;
         }
 
@@ -238,6 +247,14 @@ public class PlayerInteract : MonoBehaviour
 
     // m a camera can be hacked from after the hack range upgrade
     private float HackRange => settings.hackRange + RunState.UpgradeLevel(Upgrade.HackRange) * settings.hackRangeUpgrade;
+
+    // a pickup within reach under the crosshair that rests on or in the prop the look hit or null
+    private Collider PickupOn(Collider prop)
+    {
+        Ray look = new Ray(cameraTransform.position, cameraTransform.forward);
+        if (!Physics.SphereCast(look, PickupAim, out RaycastHit hit, settings.interactRange, pickupMask, QueryTriggerInteraction.Ignore)) return null;
+        return hit.collider.bounds.Intersects(prop.bounds) ? hit.collider : null;
+    }
 
     // the first thing in front of the player as far as the hack range reaches
     private bool LookAt(out RaycastHit hit)
