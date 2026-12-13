@@ -1,17 +1,15 @@
 using UnityEngine;
 
-// a health tonic lying in the level that e drinks on the spot
+// a health tonic lying in the level that e puts in the bag for h to drink later
 public class HealthPickup : MonoBehaviour, ICheckpointState, IContinueState
 {
-    [SerializeField] private float heal = 50f; // health points it gives back
-
     private bool wasThere; // true when it was still lying there at the last checkpoint
 
-    // gives the health back with a gulp and hides it so a checkpoint can bring it back
-    public void Drink(PlayerHealth playerHealth)
+    // goes into the bag with the pickup sound and hides so a checkpoint can bring it back
+    public void Take(PlayerInventory inventory)
     {
-        playerHealth.Heal(heal);
-        Sfx.Flat(Sfx.Bank.tonicDrink);
+        inventory.AddTonic();
+        Sfx.Flat(Sfx.Bank.pickupGadget);
         gameObject.SetActive(false);
     }
 

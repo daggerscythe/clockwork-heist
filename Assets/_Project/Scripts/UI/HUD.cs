@@ -11,6 +11,9 @@ public class HUD : MonoBehaviour
     [SerializeField] private AbilityWheel wheel;
     [SerializeField] private TeleportAbility teleport;
     [SerializeField] private Image healthFill;
+    [SerializeField] private Image tonicIcon; // health tonic left of the health bar
+    [SerializeField] private TMP_Text tonicText; // how many tonics are in the bag
+    [SerializeField] private Color noTonicColor = new Color(1f, 1f, 1f, 0.35f); // faded icon while the bag is empty
     [SerializeField] private TMP_Text coinsText;
     [SerializeField] private GameObject promptPlate; // smoked glass behind the prompt
     [SerializeField] private GameObject promptKey; // e key cap shown when the prompt is something e does
@@ -85,6 +88,10 @@ public class HUD : MonoBehaviour
         healthFill.rectTransform.anchorMax = new Vector2(playerHealth.HealthFraction, 1f);
 
         coinsText.text = inventory.Coins.ToString();
+
+        // the tonics h can drink and a faded icon when there are none
+        tonicText.text = "\u00D7" + inventory.Tonics;
+        tonicIcon.color = inventory.Tonics > 0 ? Color.white : noTonicColor;
 
         // while aiming anything the prompt says how to cancel it in place of what e does
         bool aiming = teleport.IsAiming || thrower.IsAiming || dart.IsAiming;

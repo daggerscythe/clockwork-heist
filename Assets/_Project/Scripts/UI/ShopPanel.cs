@@ -66,6 +66,15 @@ public class ShopPanel : MonoBehaviour
     {
         int price = PriceOf(item);
         if (price < 0) return;
+
+        // a full bag takes no more tonics so nothing is spent
+        if (item.isTonic && inventory.TonicsFull)
+        {
+            Sfx.Ui(Sfx.Bank.shopDenied);
+            messageText.text = "You can't carry more tonics";
+            return;
+        }
+
         if (!inventory.Spend(price))
         {
             Sfx.Ui(Sfx.Bank.shopDenied);
@@ -74,6 +83,7 @@ public class ShopPanel : MonoBehaviour
         }
 
         if (item.isUpgrade) RunState.AddUpgrade(item.upgrade);
+        else if (item.isTonic) inventory.AddTonic();
         else inventory.Add(item.gadget, 1);
 
         // more max health starts out full
@@ -110,7 +120,8 @@ public class ShopPanel : MonoBehaviour
     private string RowTitle(ShopItem item, int price)
     {
         string title = item.title;
-        if (!item.isUpgrade) title += "  (you have " + inventory.CountText(item.gadget) + ")";
+        if (item.isTonic) title += "  (you have " + inventory.Tonics + " of " + inventory.MaxTonics + ")";
+        else if (!item.isUpgrade) title += "  (you have " + inventory.CountText(item.gadget) + ")";
         else if (price >= 0 && item.prices.Length > 1) title += "  tier " + (RunState.UpgradeLevel(item.upgrade) + 1) + " of " + item.prices.Length;
 
         string tail = price >= 0 ? "<color=" + priceColor + ">" + price + " coins</color>" : "<color=" + ownedColor + ">Owned</color>";

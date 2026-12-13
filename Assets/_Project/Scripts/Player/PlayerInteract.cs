@@ -21,7 +21,6 @@ public class PlayerInteract : MonoBehaviour
 
     private PlayerController player;
     private PlayerInventory inventory;
-    private PlayerHealth health;
     private PlayerControls controls;
     private int lookMask; // things the player can look at or that block the view
     private int pickupMask; // only pickups coins tonics and objectives
@@ -47,7 +46,6 @@ public class PlayerInteract : MonoBehaviour
     {
         player = GetComponent<PlayerController>();
         inventory = GetComponent<PlayerInventory>();
-        health = GetComponent<PlayerHealth>();
         lookMask = ~LayerMask.GetMask("Player", "ShadowVolume", "Ignore Raycast");
         pickupLayer = LayerMask.NameToLayer("Interactable");
         pickupMask = 1 << pickupLayer;
@@ -121,13 +119,13 @@ public class PlayerInteract : MonoBehaviour
             return;
         }
 
-        // a health tonic is drunk on the spot and waits while health is full
+        // a health tonic goes in the bag and waits while the bag is full
         HealthPickup tonic = item != null ? item.GetComponent<HealthPickup>() : null;
         if (tonic != null)
         {
             holdTime = 0f;
-            ShowPrompt(health.IsFull ? "Health full" : "Drink Health Tonic", !health.IsFull);
-            if (pressed && !health.IsFull) tonic.Drink(health);
+            ShowPrompt(inventory.TonicsFull ? "Tonics full" : "Take Health Tonic", !inventory.TonicsFull);
+            if (pressed && !inventory.TonicsFull) tonic.Take(inventory);
             return;
         }
 

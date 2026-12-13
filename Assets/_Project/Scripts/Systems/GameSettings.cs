@@ -101,6 +101,11 @@ public class GameSettings : ScriptableObject
     public float bladeSwingTime = 0.4f; // s
     public float interactRange = 2f; // m reach for e
 
+    [Header("Health tonics")]
+    public float tonicHeal = 50f; // health one tonic gives back
+    public int maxTonics = 3; // most tonics the player can carry
+    public float drinkTime = 0.8f; // s drinking takes before the health comes back
+
     [Header("Sleep Dart")]
     public float dartSpeed = 80f; // m/s the dart leaves the wrist at
     public float dartGravity = 9.81f; // m/s^2 pulling the dart down so long shots dip

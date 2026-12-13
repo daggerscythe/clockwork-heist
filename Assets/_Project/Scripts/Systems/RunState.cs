@@ -7,6 +7,7 @@ public static class RunState
     public static bool HasCarry { get; private set; } // true once a floor was cleared this run
     public static int Coins { get; private set; } // coins carried to the next floor
     public static int[] Gadgets { get; private set; } // count of each gadget in Ability order
+    public static int Tonics { get; private set; } // health tonics carried to the next floor
 
     // floor the shop leads to or empty when no shop is on the way
     public static string NextFloor { get; private set; } = "";
@@ -47,12 +48,13 @@ public static class RunState
         NextFloor = floor;
     }
 
-    // keeps the coins and gadget counts for the next floor
-    public static void Keep(int coins, int[] gadgets)
+    // keeps the coins gadget counts and tonics for the next floor
+    public static void Keep(int coins, int[] gadgets, int tonics)
     {
         HasCarry = true;
         Coins = coins;
         Gadgets = (int[])gadgets.Clone();
+        Tonics = tonics;
     }
 
     // a continued game starts with the upgrades the next floor and the explained gadgets from the save and carries nothing
@@ -70,6 +72,7 @@ public static class RunState
         HasCarry = false;
         Coins = 0;
         Gadgets = null;
+        Tonics = 0;
         NextFloor = "";
         System.Array.Clear(upgrades, 0, upgrades.Length);
         System.Array.Clear(taught, 0, taught.Length);
